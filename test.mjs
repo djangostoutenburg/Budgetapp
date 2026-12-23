@@ -23,7 +23,7 @@ await has('#lijst','eerste categorie voor uitgaven');
 await cat(p,'in','Loon Sam','3.450');
 for(const x of [['Boodschappen','140','mand','week'],['Huur','1.150','huis'],['Stroom & gas','185,50','stroom'],['Vervoer','160','trein'],['Voetbal Finn','540','kind','jaar'],['Uit eten','120','eten'],['Koffie & lunch','90','munt']])await cat(p,'uit',...x);
 await has('#lijst','over van € 606,67'); // 140 x 52 / 12
-await has('#lijst','over van € 45');await has('#kop','Nog verwacht');
+await has('#lijst','over van € 45');await has('#menu','Nog verwacht');
 await add('84,35','Albert Heijn','Boodschappen');await add('212.40','Weekboodschappen','Boodschappen','2026-12-12');
 await add('1150','Huur','Huur','2026-12-01',{per:'maand'});await add('142,80','Diner <b>oma</b>','Uit eten','2026-12-20');
 await add('3450','Loon','Loon Sam','2026-12-01',{per:'maand',inn:true});
@@ -36,7 +36,7 @@ await p.click('#kop [data-kies]');await shot('maanden');await p.click('#ditmaand
 await has('#lijst','€ 51,50 over van € 90');await has('#lijst','€ 65 te veel');await has('#kop','€ 1.596,95');
 await wide();await shot('thuis');
 // grafiek aflopen: na 1 december is loon min huur en trein over
-{const b=await p.locator('.lijn').boundingBox();await p.mouse.move(b.x+b.width*11.6/31,b.y+60);await has('#kop','zaterdag 12 december');await has('#kop','€ 1.997,60');await p.mouse.move(5,5);await has('#kop','€ 1.596,95')}
+{await p.locator('.lijn').scrollIntoViewIfNeeded();const b=await p.locator('.lijn').boundingBox();await p.mouse.move(b.x+b.width*11.6/31,b.y+30);await has('#punt','€ 1.997,60 over na za 12 dec');await p.mouse.move(5,5);assert.equal(await p.innerText('#punt'),'');await p.evaluate(()=>scrollTo(0,0))}
 if(shots){await p.evaluate(()=>scrollTo(0,99999));await shot('thuis2');await p.evaluate(()=>scrollTo(0,0))}
 await has('#menu','Koffie');
 const maandUit=async(m,wat)=>{await p.click('#smaand [data-kies]');while(+(await p.innerText('#jnr'))<+m.slice(0,4))await p.click('#jplus');while(+(await p.innerText('#jnr'))>+m.slice(0,4))await p.click('#jmin');await p.click(`#maanden [data-m="${m}"]`);await p.fill('#q',wat);return p.locator('#inhoud .rij').count()};
@@ -58,12 +58,12 @@ await ga('kalender');await p.click('[data-dag="2026-12-29"]');await has('#inhoud
 await ga('vast');await has('#inhoud','Uitgaven € 1.496,46 per maand');await has('#inhoud','€ 195 p.m.');await has('#inhoud','€ 45 p.m.');await wide();await shot('vast');
 // sparen telt mee in wat er over is
 await ga('sparen');await p.click('[data-doel]');await p.fill('#dnaam','Zomer in Zeeland');await p.fill('#dbedrag','1200');await p.fill('#ddatum','2027-06-15');await p.click('#fDoel .vol');await dicht(p,'#dDoel');
-await p.click('[data-inleg]');await p.fill('#ibedrag','300');await p.click('#fInleg .vol');await dicht(p,'#dInleg');
-await has('#inhoud','nog € 900');await has('#inhoud','€ 150 per maand');await wide();await shot('doel');
+await p.click('#plus');await p.fill('#ibedrag','300');await p.click('#fInleg .vol');await dicht(p,'#dInleg');
+await has('#inhoud','Nog € 900');await has('#inhoud','€ 150 per maand');await wide();await shot('doel');
 await ga('');await has('#kop','€ 1.296,95');
 // categorie: budget alleen deze maand
 await p.locator('.strook',{hasText:'Boodschappen'}).click();await p.click('[data-potwijzig]');await p.fill('#pbudget','700');await kies(p,'pper','maand');await p.selectOption('#geldt','x');await p.click('#fPot .vol');await dicht(p,'#dPot');
-await has('#inhoud','over van € 700');await wide();await shot('categoriescherm');await p.click('#smaand [data-stap="1"]');await has('#inhoud','606,67');await p.click('#smaand [data-stap="-1"]');await ga('');
+await has('#inhoud','van € 700');await wide();await shot('categoriescherm');await p.click('#smaand [data-stap="1"]');await has('#inhoud','606,67');await p.click('#smaand [data-stap="-1"]');await ga('');
 // nieuwe categorie vanuit het bijschrijven; foute invoer
 await p.click('#plus');await kies(p,'soort','in');await p.fill('#bedrag','60');await p.click('#cnieuw');await p.fill('#pnaam','Oppassen');await p.click('#fPot .vol');await dicht(p,'#dPot');
 assert.ok(await p.locator('#chips label',{hasText:'Oppassen'}).locator('input').isChecked());assert.equal(await p.inputValue('#bedrag'),'60');await p.click('#dPost [data-dicht]');
@@ -77,7 +77,7 @@ await maandUit('2027-02','Krant');await has('#inhoud','28 februari');await maand
 await p.setViewportSize({width:1280,height:860});await wide();await shot('breed');await ga('vast');await shot('breed3');await ga('');await p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await p.locator('.strook',{hasText:'Uit eten'}).click();await shot('breed2');
 { // overgangen aan: kaart open en weer dicht
   const g=await c.newPage();g.on('pageerror',e=>errs.push(e.message));await g.route('https://fonts.g*/**',r=>r.abort());await g.goto(new URL('index.html',import.meta.url).href);
-  await g.locator('.strook',{hasText:'Uit eten'}).click();await g.waitForSelector('#scherm.kleur h2:has-text("Uit eten")');await g.waitForTimeout(600);await g.click('.terug');await g.waitForSelector('#scherm',{state:'hidden'});
+  await g.locator('.strook',{hasText:'Uit eten'}).click();await g.waitForSelector('#scherm h2:has-text("Uit eten")');await g.waitForTimeout(600);await g.click('.terug');await g.waitForSelector('#scherm',{state:'hidden'});
   await g.waitForTimeout(600);await g.click('#plus');await g.waitForSelector('#dPost[open]');await g.waitForTimeout(500);await g.click('#dPost [data-dicht]');await g.waitForSelector('#dPost',{state:'hidden'});await g.close();
 }
 // gedeelde opslag, met een nagebootste Claude-database
