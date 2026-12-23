@@ -3,49 +3,74 @@ import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const shots=process.env.SHOTS;
-const b=await chromium.launch(), c=await b.newContext({viewport:{width:390,height:844},locale:'nl-NL'}), p=await c.newPage();
+const b=await chromium.launch(), c=await b.newContext({viewport:{width:390,height:844},locale:'nl-NL'}), p=await c.newPage();await p.emulateMedia({reducedMotion:'reduce'});c.setDefaultTimeout(5000);
 const errs=[];p.on('pageerror',e=>{errs.push(e.message);console.log(e.stack)});
 await p.route('https://fonts.g*/**',r=>r.abort());
 await p.clock.setFixedTime(new Date(2026,11,23,12));
 await p.goto(new URL('index.html',import.meta.url).href);
 const shot=n=>shots&&p.screenshot({path:`${shots}/${n}.png`});
-const sum=()=>p.innerText('#sum'), has=async(s,t)=>assert.ok((await p.innerText(s)).replace(/\s+/g,' ').includes(t),`${s} mist "${t}":\n${await p.innerText(s)}`);
+const has=async(s,t)=>assert.ok((await p.innerText(s)).replace(/\s+/g,' ').includes(t),`${s} mist "${t}":\n${await p.innerText(s)}`);
 const wide=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'zijwaarts scrollen');
 await shot('start');
-const cat=async(pg,soort,naam,bedrag,icoon)=>{await pg.locator(`#cats .head [data-nieuw=${soort}]`).click();await pg.fill('#pnaam',naam);if(bedrag)await pg.fill('#pbudget',bedrag);if(icoon)await pg.check(`[name=icoon][value=${icoon}]`,{force:true});if(naam==='Huur')await shot('categorie');await pg.click('#fPot .main');await pg.waitForSelector('#dPot',{state:'hidden'})};
-await has('#tUit','eerste uitgavencategorie');
-await cat(p,'in','Loon Sam','3.450');await cat(p,'in','Marktplaats','','munt');
-for(const x of [['Boodschappen','600','mand'],['Huur','1.150','huis'],['Stroom & gas','185,50','stroom'],['Vervoer','160','trein'],['Voetbal Finn','45','kind'],['Uit eten','120','eten'],['Zomervakantie','300','vakantie']])await cat(p,'uit',...x);
-await has('#tUit','€ 185,50');await has('#tIn','van € 3.450 verwacht');await has('#sum','€ 889,50');
-const add=async(bedrag,wat,pot,datum,{vast,inn}={})=>{await p.click('#add');if(inn)await p.check('#sIn',{force:true});await p.fill('#bedrag',bedrag);await p.fill('#wat',wat);if(datum)await p.fill('#datum',datum);if(pot)await p.locator('#chips label',{hasText:pot}).click();if(vast)await p.check('#elke');await p.click('#fPost .main');await p.waitForSelector('#dPost',{state:'hidden'})};
+const dicht=(pg,d)=>pg.waitForSelector(d,{state:'hidden'});
+const kies=(pg,n,v)=>pg.check(`[name=${n}][value="${v}"]`,{force:true});
+const ga=async r=>{if(await p.isVisible('.terug'))await p.click('.terug');if(r)await p.click(`#menu [data-ga=${r}]`)};
+const cat=async(pg,soort,naam,bedrag,icoon,per)=>{await pg.locator(`#lijst [data-nieuw=${soort}]`).click();await pg.fill('#pnaam',naam);if(bedrag)await pg.fill('#pbudget',bedrag);if(per)await kies(pg,'pper',per);if(icoon)await kies(pg,'icoon',icoon);if(naam==='Huur')await shot('categorie');await pg.click('#fPot .vol');await dicht(pg,'#dPot')};
+const add=async(bedrag,wat,pot,datum,{per,inn,eind}={})=>{await p.click('#plus');if(inn)await kies(p,'soort','in');await p.fill('#bedrag',bedrag);await p.fill('#wat',wat);if(datum)await p.fill('#datum',datum);if(pot)await p.locator('#chips label',{hasText:pot}).click();if(per)await kies(p,'per',per);if(eind)await p.fill('#eind',eind);if(wat==='Koffie')await shot('form');await p.click('#fPost .vol');await dicht(p,'#dPost')};
+const op=bedrag=>p.click('#fPost .vol').then(()=>dicht(p,'#dPost'));
+
+await has('#lijst','eerste categorie voor uitgaven');
+await cat(p,'in','Loon Sam','3.450');
+for(const x of [['Boodschappen','140','mand','week'],['Huur','1.150','huis'],['Stroom & gas','185,50','stroom'],['Vervoer','160','trein'],['Voetbal Finn','540','kind','jaar'],['Uit eten','120','eten'],['Koffie & lunch','90','munt']])await cat(p,'uit',...x);
+await has('#lijst','over van € 606,67'); // 140 x 52 / 12
+await has('#lijst','over van € 45');await has('#kop','Nog verwacht');
 await add('84,35','Albert Heijn','Boodschappen');await add('212.40','Weekboodschappen','Boodschappen','2026-12-12');
-await add('1150','Huur','Huur','2026-12-01',{vast:true});await add('142,80','Diner <b>oma</b>','Uit eten','2026-12-20');
-await add('45','Trein','Vervoer','2026-12-29');await add('3450','Loon','Loon Sam','2026-12-01',{vast:true,inn:true});await add('25','Oude fiets','Marktplaats','2026-12-18',{inn:true});
-await has('#sum','€ 1.840,45');await has('#tUit','€ 22,80 boven € 120');await has('#view','Diner <b>oma</b>');await has('#view','Komt nog');
-await wide();await shot('potjes');
-// zelfde omschrijving kiest zelf het potje
-await p.click('#add');await p.fill('#wat','albert heijn');await p.press('#wat','Tab');
-assert.ok(await p.locator('#chips label',{hasText:'Boodschappen'}).locator('input').isChecked());await shot('form');await p.click('#dPost [data-close]');
-// foute invoer
-// nieuwe categorie vanuit het bijschrijven
-await p.click('#add');await p.check('#sIn',{force:true});await p.fill('#bedrag','60');await p.click('#cnieuw');await p.fill('#pnaam','Oppassen');await p.click('#fPot .main');await p.waitForSelector('#dPot',{state:'hidden'});
-assert.ok(await p.locator('#chips label',{hasText:'Oppassen'}).locator('input').isChecked());assert.equal(await p.inputValue('#bedrag'),'60');await p.click('#dPost [data-close]');
-await p.click('#add');await p.fill('#bedrag','abc');await p.click('#fPost .main');await has('#ePost','bedrag');await p.click('#dPost [data-close]');
-// vaste last wijzigen vanaf januari laat december staan
-await p.click('#next');await p.click('[data-v=vast]');await has('#view','€ 1.150,00');
-await p.locator('.row',{hasText:'Huur'}).click();await p.fill('#bedrag','1200');await p.click('#fPost .main');await p.waitForSelector('#dPost',{state:'hidden'});
-await has('#view','€ 1.200,00');await p.click('#prev');await has('#view','€ 1.150,00');assert.ok(!(await p.innerText('#view')).includes('1.200'));
-// budget: alleen deze maand
-await p.click('[data-v=potjes]');await p.locator('.tile',{hasText:'Boodschappen'}).click();await p.fill('#pbudget','700');await p.selectOption('#geldt','x');await p.click('#fPot .main');
-await has('#tUit','over van € 700');await p.click('#next');await has('#tUit','over van € 600');await p.click('#prev');
-// verwijderen en ongedaan maken
-await p.click('[data-v=boekje]');await p.locator('.row',{hasText:'Trein'}).click();await p.click('#wis');await p.waitForSelector('.row:has-text("Trein")',{state:'detached'});
-await p.click('#toast button');await has('#view','Trein');await wide();await shot('boekje');
-await p.fill('#q','albert');assert.equal(await p.locator('#view .row').count(),1);await p.fill('#q','');
-// potje weg: alleen vanaf deze maand, ongedaan te maken
-await p.click('[data-v=jaar]');await has('#view','december');await wide();await shot('jaar');
-await p.reload();await has('#sum','€ 1.840,45');
-await p.click('[data-v=potjes]');await p.setViewportSize({width:1280,height:900});await p.emulateMedia({colorScheme:'dark'});await wide();await shot('breed');
+await add('1150','Huur','Huur','2026-12-01',{per:'maand'});await add('142,80','Diner <b>oma</b>','Uit eten','2026-12-20');
+await add('3450','Loon','Loon Sam','2026-12-01',{per:'maand',inn:true});
+await has('#kop','€ 1.860,45');await has('#lijst','€ 22,80 te veel');await has('#kop','nog 9 dagen');
+// dag, week, jaar en een einddatum
+await add('3,50','Koffie','Koffie','2026-12-21',{per:'dag',eind:'2027-01-02'}); // 11 keer in december
+await add('45','Trein','Vervoer','2026-12-01',{per:'week'}); // 1 8 15 22 29
+await add('540','Contributie','Voetbal','2026-01-31',{per:'jaar'});
+await p.click('#kop [data-kies]');await p.click('#ditmaand');
+await has('#lijst','€ 51,50 over van € 90');await has('#lijst','€ 65 te veel');await has('#kop','€ 1.596,95');
+await wide();await shot('thuis');await has('#menu','Koffie');
+const maandUit=async(m,wat)=>{await p.click('#smaand [data-kies]');while(+(await p.innerText('#jnr'))<+m.slice(0,4))await p.click('#jplus');while(+(await p.innerText('#jnr'))>+m.slice(0,4))await p.click('#jmin');await p.click(`#maanden [data-m="${m}"]`);await p.fill('#q',wat);return p.locator('#inhoud .rij').count()};
+await ga('boekje');
+assert.equal(await maandUit('2026-12','Koffie'),11);assert.equal(await maandUit('2027-01','Koffie'),2);assert.equal(await maandUit('2027-02','Koffie'),0);
+assert.equal(await maandUit('2027-01','Trein'),4);assert.equal(await maandUit('2027-01','Contributie'),1);assert.equal(await maandUit('2027-02','Contributie'),0);assert.equal(await maandUit('2026-11','Trein'),0);
+// alleen deze keer: trein op 12 januari duurder, de rest blijft
+await maandUit('2027-01','Trein');await p.locator('.rij[data-datum="2027-01-12"]').click();await p.selectOption('#bereik','een');await p.fill('#bedrag','60');await op();
+await has('#inhoud','€ 60,00');assert.equal(await maandUit('2027-01','Trein'),4);
+// vanaf hier: huur omhoog vanaf februari, januari blijft
+await maandUit('2027-02','Huur');await p.locator('#inhoud .rij').click();await p.fill('#bedrag','1200');await op();
+await has('#inhoud','€ 1.200,00');await maandUit('2027-01','Huur');await has('#inhoud','€ 1.150,00');assert.equal(await maandUit('2027-01','Huur'),1);
+// alle volgende verwijderen en terugzetten
+await maandUit('2027-01','Trein');await p.locator('.rij[data-datum="2027-01-19"]').click();await p.click('#wisAl');await dicht(p,'#dPost');
+await p.waitForFunction(()=>document.querySelectorAll('#inhoud .rij').length===2);await p.click('#toast button');await p.waitForFunction(()=>document.querySelectorAll('#inhoud .rij').length===4);
+await maandUit('2026-12','');await wide();await shot('boekje');
+// kalender, vaste posten
+await ga('kalender');await p.click('[data-dag="2026-12-29"]');await has('#inhoud','Trein');await wide();await shot('kalender');
+await ga('vast');await has('#inhoud','Uitgaven € 1.496,46 per maand');await has('#inhoud','€ 195 p.m.');await has('#inhoud','€ 45 p.m.');await wide();await shot('vast');
+// sparen telt mee in wat er over is
+await ga('sparen');await p.click('[data-doel]');await p.fill('#dnaam','Zomer in Zeeland');await p.fill('#dbedrag','1200');await p.fill('#ddatum','2027-06-15');await p.click('#fDoel .vol');await dicht(p,'#dDoel');
+await p.click('[data-inleg]');await p.fill('#ibedrag','300');await p.click('#fInleg .vol');await dicht(p,'#dInleg');
+await has('#inhoud','nog € 900');await has('#inhoud','€ 150 per maand');await wide();await shot('doel');
+await ga('');await has('#kop','€ 1.296,95');
+// categorie: budget alleen deze maand
+await p.locator('.strook',{hasText:'Boodschappen'}).click();await p.click('[data-potwijzig]');await p.fill('#pbudget','700');await kies(p,'pper','maand');await p.selectOption('#geldt','x');await p.click('#fPot .vol');await dicht(p,'#dPot');
+await has('#inhoud','over van € 700');await wide();await shot('categoriescherm');await p.click('#smaand [data-stap="1"]');await has('#inhoud','606,67');await p.click('#smaand [data-stap="-1"]');await ga('');
+// nieuwe categorie vanuit het bijschrijven; foute invoer
+await p.click('#plus');await kies(p,'soort','in');await p.fill('#bedrag','60');await p.click('#cnieuw');await p.fill('#pnaam','Oppassen');await p.click('#fPot .vol');await dicht(p,'#dPot');
+assert.ok(await p.locator('#chips label',{hasText:'Oppassen'}).locator('input').isChecked());assert.equal(await p.inputValue('#bedrag'),'60');await p.click('#dPost [data-dicht]');
+await p.click('#plus');await p.fill('#wat','albert heijn');await p.press('#wat','Tab');assert.ok(await p.locator('#chips label',{hasText:'Boodschappen'}).locator('input').isChecked());
+await p.fill('#bedrag','abc');await p.click('#fPost .vol');await has('#ePost','bedrag');await p.click('#dPost [data-dicht]');
+await ga('jaar');await has('#inhoud','dec');await wide();await shot('jaar');await ga('samen');await wide();await ga('');
+// gegevens van de vorige versie (van/tot/dag) blijven werken
+await p.evaluate(()=>{const k='huishoudboekje',a=JSON.parse(localStorage[k]);a['vast/oud']={soort:'uit',c:1000,wat:'Krant',pot:'',dag:31,van:'2026-11',tot:'2027-02',t:1};localStorage[k]=JSON.stringify(a)});
+await p.reload();await ga('boekje');for(const [m,n] of [['2026-10',0],['2026-11',1],['2027-02',1],['2027-03',0]])assert.equal(await maandUit(m,'Krant'),n,m);
+await maandUit('2027-02','Krant');await has('#inhoud','28 februari');await maandUit('2026-12','');await ga('');
+await p.setViewportSize({width:1280,height:860});await wide();await shot('breed');await p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await p.locator('.strook',{hasText:'Uit eten'}).click();await shot('breed2');
 // gedeelde opslag, met een nagebootste Claude-database
 const mock=mag=>{
   const D={},L=new Set(),geel=()=>L.forEach(f=>f());window.D=D;window.geel=geel;
@@ -57,13 +82,13 @@ const mock=mag=>{
 for(const mag of [true,false]){
   const g=await c.newPage();g.on('pageerror',e=>errs.push(e.message));await g.route('https://fonts.g*/**',r=>r.abort());
   await g.addInitScript(mock,mag);await g.goto(new URL('index.html',import.meta.url).href);
-  if(!mag){await g.waitForSelector('text=Je bent nog geen bewerker');assert.ok(await g.isDisabled('#add'));continue}
-  await cat(g,'uit','Boodschappen','400');await g.waitForSelector('.tile:has-text("Boodschappen")');
+  if(!mag){await g.waitForSelector('text=Je bent nog geen bewerker');assert.ok(!await g.isVisible('#plus'));continue}
+  await cat(g,'uit','Boodschappen','400');await g.waitForSelector('.strook:has-text("Boodschappen")');
   const nu=await g.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'});
   // iemand anders schrijft bij terwijl het boekje openstaat
   await g.evaluate(nu=>{D['posten/x']={soort:'uit',c:1250,wat:'Bakker',pot:'',datum:nu,y:+nu.slice(0,4),t:1,door:'u2'};geel()},nu);
-  await g.waitForSelector('.row:has-text("Bakker"):has-text("Noor")');
-  await g.evaluate(()=>window.kapot=true);await g.click('#add');await g.fill('#bedrag','9');await g.click('#fPost .main');
+  await g.click('#menu [data-ga=boekje]');await g.waitForSelector('.rij:has-text("Bakker"):has-text("Noor")');
+  await g.evaluate(()=>window.kapot=true);await g.click('#plus');await g.fill('#bedrag','9');await g.click('#fPost .vol');
   await g.waitForSelector('text=Niet opgeslagen');assert.equal(await g.inputValue('#bedrag'),'9');
 }
 assert.deepEqual(errs,[]);await b.close();console.log('ok');
