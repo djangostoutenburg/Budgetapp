@@ -32,7 +32,7 @@ await has('#kop','€ 1.860,45');await has('#lijst','€ 22,80 te veel');await h
 await add('3,50','Koffie','Koffie','2026-12-21',{per:'dag',eind:'2027-01-02'}); // 11 keer in december
 await add('45','Trein','Vervoer','2026-12-01',{per:'week'}); // 1 8 15 22 29
 await add('540','Contributie','Voetbal','2026-01-31',{per:'jaar'});
-await p.click('#kop [data-kies]');await p.click('#ditmaand');
+await p.click('#kop [data-kies]');await shot('maanden');await p.click('#ditmaand');
 await has('#lijst','€ 51,50 over van € 90');await has('#lijst','€ 65 te veel');await has('#kop','€ 1.596,95');
 await wide();await shot('thuis');
 // grafiek aflopen: na 1 december is loon min huur en trein over
@@ -69,12 +69,12 @@ await p.click('#plus');await kies(p,'soort','in');await p.fill('#bedrag','60');a
 assert.ok(await p.locator('#chips label',{hasText:'Oppassen'}).locator('input').isChecked());assert.equal(await p.inputValue('#bedrag'),'60');await p.click('#dPost [data-dicht]');
 await p.click('#plus');await p.fill('#wat','albert heijn');await p.press('#wat','Tab');assert.ok(await p.locator('#chips label',{hasText:'Boodschappen'}).locator('input').isChecked());
 await p.fill('#bedrag','abc');await p.click('#fPost .vol');await has('#ePost','bedrag');await p.click('#dPost [data-dicht]');
-await ga('jaar');await has('#inhoud','dec');await wide();await shot('jaar');await ga('samen');await wide();await ga('');
+await ga('jaar');await has('#inhoud','dec');await wide();await shot('jaar');await ga('samen');await shot('samen');await wide();await ga('');
 // gegevens van de vorige versie (van/tot/dag) blijven werken
 await p.evaluate(()=>{const k='huishoudboekje',a=JSON.parse(localStorage[k]);a['vast/oud']={soort:'uit',c:1000,wat:'Krant',pot:'',dag:31,van:'2026-11',tot:'2027-02',t:1};localStorage[k]=JSON.stringify(a)});
 await p.reload();await ga('boekje');for(const [m,n] of [['2026-10',0],['2026-11',1],['2027-02',1],['2027-03',0]])assert.equal(await maandUit(m,'Krant'),n,m);
 await maandUit('2027-02','Krant');await has('#inhoud','28 februari');await maandUit('2026-12','');await ga('');
-await p.setViewportSize({width:1280,height:860});await wide();await shot('breed');await p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await p.locator('.strook',{hasText:'Uit eten'}).click();await shot('breed2');
+await p.setViewportSize({width:1280,height:860});await wide();await shot('breed');await ga('vast');await shot('breed3');await ga('');await p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await p.locator('.strook',{hasText:'Uit eten'}).click();await shot('breed2');
 { // overgangen aan: kaart open en weer dicht
   const g=await c.newPage();g.on('pageerror',e=>errs.push(e.message));await g.route('https://fonts.g*/**',r=>r.abort());await g.goto(new URL('index.html',import.meta.url).href);
   await g.locator('.strook',{hasText:'Uit eten'}).click();await g.waitForSelector('#scherm.kleur h2:has-text("Uit eten")');await g.waitForTimeout(600);await g.click('.terug');await g.waitForSelector('#scherm',{state:'hidden'});
