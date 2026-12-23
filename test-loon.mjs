@@ -14,7 +14,7 @@ const has=async(p,s,t)=>assert.ok((await p.innerText(s)).replace(/\s+/g,' ').inc
 const bewaar=async p=>{await p.click('#fPot .vol');await dicht(p,'#dPot')},wijzig=async p=>{if(!await p.isVisible('.terug'))await p.locator('#lijst .strook',{hasText:'Salaris'}).click();await p.click('[data-potwijzig]')};
 const maand=p=>p.evaluate(()=>document.querySelector('#kop').innerText);
 
-const p=await nieuw();await p.locator('#lijst [data-nieuw=uit]').click();assert.ok(!await p.isVisible('#lpdag'));await p.click('#fPot [data-dicht]'); // niet bij uitgaven
+const p=await nieuw();await p.locator('#lijst [data-nieuw=uit]').click();await has(p,'#lpdag','betaal je het');await p.click('#fPot [data-dicht]');
 await p.locator('#lijst [data-nieuw=in]').click();await p.fill('#pnaam','Salaris');await p.selectOption('#pdag','25');
 await p.click('#fPot .vol');await has(p,'#ePot','hoeveel je krijgt');await p.fill('#pbudget','2500');if(shots)await p.screenshot({path:shots+'/loon1.png'});
 await kies(p,'pper','week');assert.ok(!await p.isVisible('#lpdag'));await kies(p,'pper','maand');await bewaar(p);
@@ -43,5 +43,5 @@ const r=await nieuw();await r.click('#plus');await kies(r,'soort','in');await r.
 assert.equal(await r.inputValue('#dagin'),'23');await r.selectOption('#dagin','31');assert.equal(await r.inputValue('#datum'),'2026-12-31');await r.selectOption('#dagin','24');assert.equal(await r.inputValue('#datum'),'2026-12-24');
 await r.fill('#datum','2027-02-28');assert.equal(await r.inputValue('#dagin'),'28');await r.selectOption('#dagin','31');assert.equal(await r.inputValue('#datum'),'2027-02-28');if(shots)await r.screenshot({path:shots+'/loon3.png'});
 await r.click('#fPost .vol');await dicht(r,'#dPost');assert.deepEqual((await vast(r)).map(x=>[x.start,x.dag]),[['2027-02-28',31]]);
-await r.click('#plus');await kies(r,'per','maand');assert.ok(!await r.isVisible('#ldag'));
+await r.click('#plus');await kies(r,'per','maand');await has(r,'#ldag','betaal je het');
 assert.deepEqual(errs,[]);await b.close();console.log('loon ok');

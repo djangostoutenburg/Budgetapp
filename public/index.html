@@ -130,7 +130,7 @@ label.mid{text-align:center}
 .pick span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;background:var(--op);border-radius:16px;font-weight:600;transition:background .2s,color .2s;white-space:nowrap}
 .pick input:checked+span{background:var(--a);color:#0a0b0e}.pick input:focus-visible+span{outline:2px solid var(--a);outline-offset:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#0a0b0e;border-radius:22px;padding:4px}.seg .pick span{background:none;border-radius:18px;color:var(--soft)}.seg .pick input:checked+span{background:#2c3038;color:var(--ink)}
-.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.vier .pick span{padding:0 2px;font-size:14.5px;letter-spacing:-.03em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pers .pick:last-child{grid-column:span 4}.zes{grid-template-columns:repeat(6,1fr)}.vier .pick span{padding:0 2px;font-size:14.5px;letter-spacing:-.03em}
 form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:10px 0;z-index:1}
 .chips{display:flex;flex-wrap:wrap;gap:7px}.chips .pick i{display:grid;place-items:center;margin-left:-3px;color:var(--c)}.chips .pick input:checked+span i{color:inherit}.chips .pick i svg{width:19px;height:19px}.chips>button{font-weight:600;font-size:15.5px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;color:var(--a);border-radius:16px;box-shadow:inset 0 0 0 1.5px #3a3f49}.chips>button svg{width:17px;height:17px}
 #chips .pick input:checked+span{background:var(--c,var(--a))}
@@ -174,7 +174,8 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
   <div class="lab">Categorie<div class="chips" id="chips"></div></div>
   <label id="lbereik">Deze wijziging geldt<select id="bereik"><option value="">vanaf deze datum</option><option value="een">alleen deze keer</option></select></label>
   <div class="lab" id="lper">Hoe vaak<div class="vier" id="pers"></div><p class="zacht" id="omreken" style="font-weight:400"></p></div>
-  <label id="ldag">Op welke dag krijg je het?<select id="dagin"></select></label>
+  <div class="lab" id="lmnd">In welke maanden?<div class="vier zes" id="mnds"></div></div>
+  <label id="ldag"><span id="tdag"></span><select id="dagin"></select></label>
   <div class="duo"><label><span id="ldatum">Datum</span><input type="date" id="datum"></label><label id="leind">Tot en met (mag leeg)<input type="date" id="eind"></label></div>
   <p class="err" id="ePost" role="alert"></p>
   <div class="acties" style="margin:0"><button class="vol" style="flex:1">Opslaan</button><button type="button" class="licht" data-dicht>Sluit</button></div>
@@ -185,8 +186,9 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
   <div class="seg" id="psoort"><label class="pick"><input type="radio" name="psoort" value="uit"><span>Uitgave</span></label><label class="pick"><input type="radio" name="psoort" value="in"><span>Inkomen</span></label></div>
   <label>Naam van de categorie<input id="pnaam" maxlength="30" autocomplete="off"></label>
   <label class="mid"><span id="pblabel"></span><input class="bedrag" id="pbudget" inputmode="decimal" autocomplete="off" placeholder="0,00"></label></div>
-  <div class="lab">Dat bedrag is per<div class="vier" style="grid-template-columns:repeat(5,1fr)" id="ppers"></div></div>
-  <label id="lpdag">Op welke dag krijg je het?<select id="pdag"></select><span class="zacht" style="font-weight:400" id="pdagtip"></span></label>
+  <div class="lab">Dat bedrag is per<div class="vier" style="grid-template-columns:repeat(3,1fr)" id="ppers"></div></div>
+  <div class="lab" id="lpmnd">In welke maanden?<div class="vier zes" id="pmnds"></div></div>
+  <label id="lpdag"><span id="tpdag"></span><select id="pdag"></select><span class="zacht" style="font-weight:400" id="pdagtip"></span></label>
   <label id="lgeldt">En geldt<select id="geldt"><option value="">vanaf deze maand</option><option value="x">alleen deze maand</option></select></label>
   <div class="lab">Kleur<div class="chips tek verf" id="kleuren"></div></div>
   <div class="lab">Teken<div class="chips tek" id="iconen"></div></div>
@@ -251,7 +253,7 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const KLEUR=['#ff9a7a','#ffb84d','#ffe066','#c8f560','#5fe3c0','#7ab8ff','#d0a6ff','#ff8fc0'];
 const ACCENT='#c8f560';
-const SK={boekje:'#ffb84d',kalender:'#7ab8ff',vast:'#d0a6ff',sparen:'#5fe3c0',jaar:'#ffe066',samen:'#ff8fc0',taken:'#c8f560'}; // accent per onderdeel
+const SK={boekje:'#ffb84d',kalender:'#7ab8ff',vast:'#d0a6ff',sparen:'#5fe3c0',jaar:'#ffe066',samen:'#ff8fc0',taken:'#c8f560',vooruit:'#7ab8ff'}; // accent per onderdeel
 const kl=c=>KLEUR[c]||'#9a9fab';
 const ICOON={
   mand:'M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6',
@@ -295,8 +297,11 @@ const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 /* ---- hoe vaak ---- */
 // [knop, in een zin, stap in dagen, stap in maanden, keer per jaar]
 const PER={dag:['Per dag','elke dag',1,0,365],week:['Per week','elke week',7,0,52],'2week':['Per 2 weken','elke 2 weken',14,0,26],'4week':['Per 4 weken','elke 4 weken',28,0,13],
-  maand:['Per maand','elke maand',0,1,12],kwartaal:['Per kwartaal','elk kwartaal',0,3,4],jaar:['Per jaar','elk jaar',0,12,1]};
-const permaand=(c,per)=>Math.round(c*PER[per][4]/12);
+  maand:['Per maand','elke maand',0,1,12],kwartaal:['Per kwartaal','elk kwartaal',0,3,4],jaar:['Per jaar','elk jaar',0,12,1],kies:['Per kies maanden','in gekozen maanden',0,1,12]}; // kies: alleen in de maanden van v.mnd (1-12)
+const permaand=(c,per,mnd)=>Math.round(c*(per==='kies'?mnd?.length||0:PER[per][4])/12);
+const MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const rijtje=a=>a.length>1?a.slice(0,-1).join(', ')+' en '+a.at(-1):a[0]||'';
+const hoevaak=v=>v.per==='kies'?'in '+rijtje((v.mnd||[]).map(i=>MND[i-1])):PER[v.per][1];
 const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 const vandn=n=>new Date(n*864e5).toISOString().slice(0,10); // zuiver UTC, dus geen tijdzone
 const mi=m=>{const[y,k]=m.split('-').map(Number);return y*12+k};
@@ -307,7 +312,7 @@ function norm(v){
 }
 function keer(v,m){ // alle datums in maand m
   v=norm(v);const a=m+'-01',z=m+'-'+pad(last(m)),[, ,sd,sm]=PER[v.per]||PER.maand,uit=[];
-  if(v.start>z||v.eind&&v.eind<a)return uit;
+  if(v.start>z||v.eind&&v.eind<a||v.per==='kies'&&!v.mnd?.includes(+m.slice(5)))return uit;
   if(sd){const s=dn(v.start);for(let n=s+Math.max(0,Math.ceil((dn(a)-s)/sd))*sd;n<=dn(z);n+=sd)uit.push(vandn(n))}
   else if((mi(m)-mi(v.start.slice(0,7)))%sm===0)uit.push(m+'-'+pad(Math.min(v.dag||+v.start.slice(8),last(m))));
   return uit.filter(d=>d>=v.start&&(!v.eind||d<=v.eind)&&!v.skip?.includes(d));
@@ -328,23 +333,24 @@ function lokaal(){ // zonder Claude: bewaar in deze browser
 }
 function gedeeld(db){
   const vraag=(col,y)=>{const q=db.collection(col);return y?q.where('y','==',y):q};
-  return{ververs:async()=>{const y=jaar,a=await Promise.all(COLS.map(c=>vraag(c,c==='posten'?y:0).get()));
-      a.forEach((s,i)=>{if(s.metadata.fromCache||COLS[i]==='posten'&&y!==jaar)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());S[COLS[i]]=o});haalNamen();render()},
+  return{ververs:async()=>{const y=jaar,K=[...COLS,'posten'],a=await Promise.all(K.map((c,i)=>vraag(c,c==='posten'?y+(i===COLS.length?1:0):0).get()));
+      a.forEach((s,i)=>{if(s.metadata.fromCache||K[i]==='posten'&&y!==jaar)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());if(K[i]==='posten')J[i===COLS.length?y+1:y]=o;else S[K[i]]=o});if(y===jaar)S.posten={...J[y],...J[y+1]};haalNamen();render()},
     set:(p,d)=>db.doc(p).set(d),del:p=>db.doc(p).delete(),
     sub(col,y,cb,err){return vraag(col,y).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o,!s.metadata.fromCache)},err)}};
 }
 function note(t){$('note').hidden=!t;$('note').textContent=t||''}
-const wacht={};
+const wacht={};let J={};const versJ=new Set(); // posten van dit jaar en het volgende, voor de vooruitblik
 function volg(col,y){
-  clearTimeout(wacht[col]);
-  wacht[col]=setTimeout(()=>note('Het boekje is nu niet bereikbaar. Wat je ziet kan verouderd zijn.'),10000);
+  const k=col+(y||'');clearTimeout(wacht[k]);
+  wacht[k]=setTimeout(()=>note('Het boekje is nu niet bereikbaar. Wat je ziet kan verouderd zijn.'),10000);
   return store.sub(col,y,(o,vers)=>{
-    S[col]=o;if(vers){klaar[col]=true;clearTimeout(wacht[col]);if(!blok&&COLS.every(c=>klaar[c]))note(fout)}
+    if(y){J[y]=o;if(y!==jaar&&y!==jaar+1)return;S.posten={...J[jaar],...J[jaar+1]};}else S[col]=o;
+    if(vers){clearTimeout(wacht[k]);if(y)versJ.add(y);klaar[col]=!y||versJ.has(jaar)&&versJ.has(jaar+1);if(!blok&&COLS.every(c=>klaar[c]))note(fout)}
     haalNamen();render();
-  },e=>{clearTimeout(wacht[col]);note('De verbinding met het boekje is verbroken. Open de pagina opnieuw.')});
+  },e=>{clearTimeout(wacht[k]);note('De verbinding met het boekje is verbroken. Open de pagina opnieuw.')});
 }
 const COLS=['potjes','budgets','vast','doelen','inleg','leden','taken','huis','posten'];
-function volgJaar(){const y=+M.slice(0,4);if(!store||y===jaar)return;jaar=y;stopJaar?.();S.posten={};klaar.posten=false;stopJaar=volg('posten',y)}
+function volgJaar(){const y=+M.slice(0,4);if(!store||y===jaar)return;jaar=y;stopJaar?.();J={};versJ.clear();S.posten={};klaar.posten=false;const a=volg('posten',y),b=volg('posten',y+1);stopJaar=()=>{a();b();clearTimeout(wacht['posten'+y]);clearTimeout(wacht['posten'+(y+1)])}}
 async function haalNamen(){
   if(!users)return;const ids=[...new Set([...Object.values(S.posten),...Object.values(S.vast),...Object.values(S.inleg)].map(p=>p.door).filter(i=>i&&!(i in namen)))];
   if(!ids.length)return;ids.forEach(i=>namen[i]='');
@@ -369,7 +375,7 @@ function budgetdoc(pot,m){
   let b=null;for(const d of Object.values(S.budgets))if(d.pot===pot&&!d.x&&d.m<=m&&(!b||d.m>b.m))b=d;
   return b;
 }
-const budget=(pot,m)=>budgetdoc(pot,m)?.c||0;
+const budget=(pot,m)=>{const b=budgetdoc(pot,m);return!b||b.per==='kies'&&!b.mnd?.includes(+m.slice(5))?0:b.c||0};
 const som=(a,s)=>a.reduce((t,p)=>t+(p.soort===s?p.c:0),0);
 const actief=(m,s)=>vals(S.potjes).filter(p=>catsoort(p)===s&&p.van<=m&&(!p.tot||m<=p.tot)).sort((a,b)=>(a.t||0)-(b.t||0));
 const catvan=p=>{const c=S.potjes[p.pot];return c&&catsoort(c)===p.soort?c:null};
@@ -399,7 +405,7 @@ const mnaam=m=>dt(m,m.slice(0,4)===today().slice(0,4)?{month:'long'}:{month:'lon
 const wanneer=d=>{const n=dn(d)-dn(today());return n===0?'vandaag':n===1?'morgen':n===-1?'gisteren':dt(d,{weekday:'short',day:'numeric',month:'short'})};
 function rij(p,metdag){
   const cat=catvan(p),naam=cat?.naam||'Zonder categorie';
-  const sub=[metdag&&wanneer(p.datum),p.wat&&naam,p.vast&&PER[p.per][1],!metdag&&p.datum>today()&&'komt nog',noem(p.door)].filter(Boolean).join(', ');
+  const sub=[metdag&&wanneer(p.datum),p.wat&&naam,p.vast&&hoevaak(p),!metdag&&p.datum>today()&&'komt nog',noem(p.door)].filter(Boolean).join(', ');
   return`<button class="rij met ${p.datum>today()?'later':''}" data-post="${esc(p.id)}" data-datum="${p.vast?esc(p.datum):''}" style="--c:${kl(cat?.kleur)}"><i>${svg(cat?.icoon)}</i><span>${esc(p.wat||naam)}<small>${esc(sub)}</small></span><b>${p.soort==='in'?'+ ':''}${eur(p.c)}</b></button>`;
 }
 const regel=(r,p,w,t,te)=>`<button class="strook" data-ga="${esc(r)}" style="--c:${kl(p.kleur)};--w:${w}%"><span class="teken">${svg(p.icoon)}</span><span><em>${esc(p.naam)}</em><span class="baan"><i></i></span></span><span class="bedr"><b class="${te?'te':''}">${t[0]}</b><small>${t[1]}</small></span></button>`;
@@ -409,7 +415,7 @@ function strook(p){
   const inn=catsoort(p)==='in',r=p.b-p.op;
   const w=inn?(p.b?Math.min(100,p.op/p.b*100):p.op?100:0):p.b?Math.min(100,p.op/p.b*100):0;
   const komt=inn&&M===nu()&&posten(M).filter(x=>x.pot===p.id&&x.datum>today()).pop();
-  const t=inn?[kort(p.op),komt?'komt '+wanneer(komt.datum):p.b?'van '+kort(p.b):'binnen']:!p.b?[kort(p.op),'uitgegeven']:r<0?[kort(-r),'te veel']:[kort(r),'over van '+kort(p.b)];
+  const t=inn?[kort(p.op),komt?'komt '+wanneer(komt.datum):p.b?'van '+kort(p.b):'binnen']:!p.b?[kort(p.op),!p.op&&budgetdoc(p.id,M)?.per==='kies'?'niet deze maand':'uitgegeven']:r<0?[kort(-r),'te veel']:[kort(r),'over van '+kort(p.b)];
   return regel('cat-'+p.id,p,w,t,!inn&&p.b&&r<0);
 }
 const groep=(a,f)=>{let d='',h='';for(const p of a){if(p.datum!==d){d=p.datum;const u=som(a.filter(x=>x.datum===d),'uit');h+=`<p class="dag">${dt(d,{weekday:'long',day:'numeric',month:'long'})}<span>${u?eur(u):''}</span></p>`}h+=f(p)}return h};
@@ -465,13 +471,14 @@ function thuis(){
   const kaal=!s.uitc.length&&!s.inc.length;
   $('lijst').innerHTML=(kaal?`<div class="stroken">${leeg('uit',3,'Maak je eerste categorie voor uitgaven')}${leeg('in',5,'Maak je eerste categorie voor inkomen')}</div>`:blokje('uit','Uitgaven',s.uitc,`<div class="stroken">${leeg('uit',3,'Maak je eerste categorie voor uitgaven')}</div>`)+(s.los?`<p class="tussen">Zonder categorie uitgegeven<b>${eur(s.los)}</b></p>`:'')+blokje('in','Inkomen',s.inc,`<div class="stroken" style="margin-top:26px">${leeg('in',5,'Maak je eerste categorie voor inkomen')}</div>`));
   const komt=vals(S.vast).map(v=>({...v,vast:true,per:norm(v).per,datum:volgende(v,vandn(dn(t)+1))})).filter(v=>v.datum&&dn(v.datum)-dn(t)<=31).concat(vals(S.posten).filter(p=>p.datum>t&&dn(p.datum)-dn(t)<=31)).sort((a,b)=>-nieuwst(a,b)).slice(0,4);
-  const vs=vals(S.vast).filter(v=>v.soort==='uit'&&loopt(v,M)).map(v=>({m:permaand(v.c,norm(v).per),k:kl(catvan(v)?.kleur)})).sort((a,b)=>b.m-a.m),dl=vals(S.doelen).sort((x,y)=>(x.t||0)-(y.t||0)),d0=dl.find(d=>gespaard(d.id)<d.c)||dl[0];
+  const vs=vals(S.vast).filter(v=>v.soort==='uit'&&loopt(v,M)).map(v=>({m:permaand(v.c,norm(v).per,v.mnd),k:kl(catvan(v)?.kleur)})).sort((a,b)=>b.m-a.m),dl=vals(S.doelen).sort((x,y)=>(x.t||0)-(y.t||0)),d0=dl.find(d=>gespaard(d.id)<d.c)||dl[0];
   const per={};for(const p of s.ps)if(p.soort==='uit')per[p.datum]=(per[p.datum]||0)+p.c;const top=Math.max(1,...Object.values(per));
   const jr=[...Array(12)].map((_,i)=>{const m=M.slice(0,5)+pad(i+1);return m>nu()&&m!==M?0:som(posten(m),'uit')}),jt=Math.max(1,...jr);
   const wie=leden(),doen=open_(),eerst=doen.filter(x=>x.datum&&x.datum<=t).concat(doen.filter(x=>!(x.datum&&x.datum<=t))).slice(0,3),op=opvallend(s),recent=s.ps.filter(p=>p.datum<=t).slice(0,3);
   const blok=(r,n,x)=>`<button class="blok" style="--k:${SK[r]}" data-ga="${r}"><span>${n}</span><span>${x}</span></button>`;
   const breed=(k,x)=>`<div class="breed">${k}${x}</div>`,kopje=t=>`<div class="kopje">${t}</div>`;
-  $('menu').innerHTML=breed(`<button class="kopje" data-ga="taken">Taken<small>${doen.length?doen.length+' te doen':'Alles is gedaan'}</small></button>`,eerst.map(taakrij).join('')||'<p class="tip">Zet hier klussen in huis en geef ze aan iemand.</p>')+breed(kopje('Verloop<small id="punt"></small>'),grafiek(s,inkomst,sp)+`<dl class="feit">${feiten}</dl>`)+(op.length?breed(kopje('Opvallend'),op.map(x=>`<p class="tip">${x}</p>`).join('')):'')
+  const bl=blik(M);
+  $('menu').innerHTML=(kaal&&!s.ps.length?'':breed(`<button class="kopje" data-ga="vooruit">Vooruitblik<small>Bekijk alles</small></button>`,`<dl class="feit"><div><dt>${heen?'Kosten':'Verwachte kosten'}</dt><dd>${kort(bl.eruit)}</dd></div><div><dt>${bl.over<0?'Tekort':heen?'Overgehouden':'Je houdt over'}</dt><dd class="${bl.over<0?'min':''}">${kort(Math.abs(bl.over))}</dd></div></dl>`))+breed(`<button class="kopje" data-ga="taken">Taken<small>${doen.length?doen.length+' te doen':'Alles is gedaan'}</small></button>`,eerst.map(taakrij).join('')||'<p class="tip">Zet hier klussen in huis en geef ze aan iemand.</p>')+breed(kopje('Verloop<small id="punt"></small>'),grafiek(s,inkomst,sp)+`<dl class="feit">${feiten}</dl>`)+(op.length?breed(kopje('Opvallend'),op.map(x=>`<p class="tip">${x}</p>`).join('')):'')
     +(komt.length?breed(kopje('Komt eraan'),komt.map(p=>rij(p,true)).join('')):'')
     +breed(`<button class="kopje" data-ga="boekje">Boekje<small>${s.ps.length===1?'1 regel':s.ps.length+' regels'}</small></button>`,recent.map(p=>rij(p,true)).join(''))
     +blok('kalender','Kalender',`<span class="mini">${[...Array(last(M))].map((_,i)=>{const d=M+'-'+pad(i+1);return`<i class="${per[d]?'u':''} ${d===t?'n':''}" style="${i?'':`grid-column:${(new Date(+M.slice(0,4),+M.slice(5)-1,1).getDay()+6)%7+1};`}--p:${Math.round(22+78*Math.sqrt((per[d]||0)/top))}%"></i>`}).join('')}</span>`)
@@ -481,15 +488,15 @@ function thuis(){
     +breed(`<button class="kopje" data-ga="samen">${esc(S.huis.info?.naam||'Ons huishouden')}<small>${wie.length>1?wie.length+' personen':'Nodig iemand uit'}</small></button>`,wie.length?`<div class="wie">${wie.slice(0,7).map(l=>pop(l,'groot_')).join('')}</div>`:'');
   tel(Math.abs(over));vorig=over;
 }
-const TITEL={boekje:'Boekje',kalender:'Kalender',vast:'Vaste posten',sparen:'Sparen',jaar:'Het jaar',samen:'Ons huishouden',taken:'Taken'};
+const TITEL={boekje:'Boekje',kalender:'Kalender',vast:'Vaste posten',sparen:'Sparen',jaar:'Het jaar',samen:'Ons huishouden',taken:'Taken',vooruit:'Vooruitblik'};
 function scherm(){
   const [soort,id]=R.split(/-(.*)/),obj=soort==='cat'?S.potjes[id]:soort==='doel'?S.doelen[id]:null;
   if(R&&!TITEL[R]&&!obj){ga('');return}
   $('scherm').hidden=!R;$('app').classList.toggle('open',!!R);$('lijst').hidden=!!R;if(!R)return;
   $('scherm').style.setProperty('--c',obj?kl(obj.kleur):SK[R]);
   $('titel').textContent=obj?.naam||(R==='samen'&&S.huis.info?.naam)||TITEL[R];$('zoek').hidden=R!=='boekje';$('delen').hidden=R!=='samen';
-  $('smaand').innerHTML=['boekje','kalender'].includes(R)||soort==='cat'?maandnav(mnaam(M)):R==='jaar'?maandnav(M.slice(0,4)):'';
-  $('inhoud').innerHTML=obj?(soort==='cat'?categorie:doel)(id):{boekje,kalender,vast,sparen,jaar:jaarbeeld,samen,taken}[R]();
+  $('smaand').innerHTML=['boekje','kalender','vooruit'].includes(R)||soort==='cat'?maandnav(mnaam(M)):R==='jaar'?maandnav(M.slice(0,4)):'';
+  $('inhoud').innerHTML=obj?(soort==='cat'?categorie:doel)(id):{boekje,kalender,vast,sparen,jaar:jaarbeeld,samen,taken,vooruit}[R]();
 }
 function boekje(){
   const s=stand(M),f=$('filter'),old=f.value;
@@ -507,19 +514,36 @@ function kalender(){
     return`<button data-dag="${d}" aria-pressed="${d===dag}" class="${c?'uitg':''}" style="${i?'':`grid-column:${eerste+1};`}--p:${Math.round(100*Math.sqrt((c||0)/top))}%" aria-label="${dt(d,{day:'numeric',month:'long'})}${c?', '+eur(c):''}"><span class="${d===t?'nu':''}">${i+1}</span><small>${c?n0.format(Math.round(c/100)):''}</small></button>`}).join('')}</div>
   <p class="dag">${dt(dag,{weekday:'long',day:'numeric',month:'long'})}<span>${per[dag]?eur(per[dag]):''}</span></p>${op.map(p=>rij(p)).join('')||'<p class="zacht">Niets op deze dag.</p>'}</div>`;
 }
+// verwachte kosten van een maand: wat is uitgegeven of vaststaat, plus wat er in de budgetten nog open is
+function blik(m){
+  const s=stand(m),t=today(),heen=m<nu(),uit=s.ps.filter(p=>p.soort==='uit'),straks=uit.filter(p=>p.datum>t).reverse();
+  const open=heen?[]:s.uitc.filter(p=>p.b>p.op).map(p=>({...p,rest:p.b-p.op})),later=som(straks,'uit'),ruimte=open.reduce((x,p)=>x+p.rest,0);
+  const erin=heen?s.in:s.verwacht,sp=spaar(m),eruit=s.uit+ruimte;return{m,erin,eruit,sp,over:erin-eruit-sp,al:s.uit-later,later,straks,open,ruimte};
+}
+function vooruit(){
+  const b=blik(M),l=[...Array(12)].map((_,i)=>blik(shift(M,i))),top=Math.max(1,...l.flatMap(x=>[x.erin,x.eruit])),tot=l.reduce((t,x)=>t+x.over,0),heen=M<nu();
+  const feit=[['Verwacht inkomen',b.erin],[heen?'Uitgegeven':'Al uitgegeven',b.al],b.later&&['Nog te betalen',b.later],b.ruimte&&['Nog open in budgetten',b.ruimte],b.sp&&['Gespaard',b.sp]].filter(Boolean);
+  return`<div class="in">${ring(b.over<0?1:b.erin?b.over/b.erin:0,b.over<0?'#ff8a78':SK.vooruit,b.over<0?'Tekort':heen?'Overgehouden':'Je houdt over',Math.abs(b.over),`${kort(b.eruit)} ${heen?'':'verwachte '}kosten`)}
+  <p class="uitleg">${heen?'Deze maand is voorbij.':'Als je al je budgetten helemaal opmaakt.'}</p>
+  <div class="kaart"><dl class="feit" style="margin:0">${feit.map(([a,c])=>`<div><dt>${a}</dt><dd>${kort(c)}</dd></div>`).join('')}</dl></div>
+  ${b.straks.length?`<p class="dag" style="font-size:20px">Nog te betalen<span>${kort(b.later)}</span></p>${b.straks.map(p=>rij(p,true)).join('')}`:''}
+  ${b.open.length?`<p class="dag" style="font-size:20px">Nog open in budgetten<span>${kort(b.ruimte)}</span></p>${b.open.map(p=>`<button class="rij met" data-ga="cat-${esc(p.id)}" style="--c:${kl(p.kleur)}"><i>${svg(p.icoon)}</i><span>${esc(p.naam)}<small>van ${kort(p.b)}</small></span><b>${kort(p.rest)}</b></button>`).join('')}`:''}
+  <p class="dag" style="font-size:20px">12 maanden vooruit<span class="${tot<0?'min':''}">${tot<0?'tekort ':'over '}${kort(Math.abs(tot))}</span></p><p class="zacht">Groen komt erin, oranje gaat eruit. Rechts wat je overhoudt.</p>
+  ${l.map(x=>`<button class="jr" data-m="${x.m}" aria-label="${dt(x.m,{month:'long',year:'numeric'})}, over ${kort(x.over)}"><span>${dt(x.m,{month:'short'})}</span><span><i style="--c:#c8f560;width:${x.erin/top*100}%"></i><i style="--c:#ff9a7a;width:${x.eruit/top*100}%"></i></span><b class="${x.over<0?'min':''}">${kort(x.over)}</b></button>`).join('')}</div>`;
+}
 function vast(){
   const t=M===nu()?today():M+'-01';
-  const a=vals(S.vast).map(v=>({...norm(v),id:v.id,vd:volgende(v,t)})).filter(v=>v.vd).sort((x,y)=>permaand(y.c,y.per)-permaand(x.c,x.per));
-  const deel=(k,n)=>{const l=a.filter(v=>v.soort===k),m=l.reduce((x,v)=>x+(loopt(v,M)?permaand(v.c,v.per):0),0);return`<p class="dag" style="font-size:20px">${n}<span>${kort(m)} per maand</span></p>`+(l.map(v=>{const cat=catvan(v);
-    return`<button class="rij met" data-post="${esc(v.id)}" data-datum="${esc(v.vd)}" style="--c:${kl(cat?.kleur)}"><i>${svg(cat?.icoon)}</i><span>${esc(v.wat||cat?.naam||'Zonder categorie')}<small>${PER[v.per][1]}, ${v.start>=v.vd?'vanaf':'volgende'} ${wanneer(v.vd)}${v.eind?', tot en met '+dt(v.eind,{day:'numeric',month:'short',year:'numeric'}):''}</small></span><b>${eur(v.c)}${v.per==='maand'?'':`<small>${kort(permaand(v.c,v.per))} p.m.</small>`}</b></button>`}).join('')||'<p class="zacht">Nog niets.</p>')};
+  const a=vals(S.vast).map(v=>({...norm(v),id:v.id,vd:volgende(v,t)})).filter(v=>v.vd).sort((x,y)=>permaand(y.c,y.per,y.mnd)-permaand(x.c,x.per,x.mnd));
+  const deel=(k,n)=>{const l=a.filter(v=>v.soort===k),m=l.reduce((x,v)=>x+(loopt(v,M)?permaand(v.c,v.per,v.mnd):0),0);return`<p class="dag" style="font-size:20px">${n}<span>${kort(m)} per maand</span></p>`+(l.map(v=>{const cat=catvan(v);
+    return`<button class="rij met" data-post="${esc(v.id)}" data-datum="${esc(v.vd)}" style="--c:${kl(cat?.kleur)}"><i>${svg(cat?.icoon)}</i><span>${esc(v.wat||cat?.naam||'Zonder categorie')}<small>${hoevaak(v)}, ${v.start>=v.vd?'vanaf':'volgende'} ${wanneer(v.vd)}${v.eind?', tot en met '+dt(v.eind,{day:'numeric',month:'short',year:'numeric'}):''}</small></span><b>${eur(v.c)}${v.per==='maand'?'':`<small>${kort(permaand(v.c,v.per,v.mnd))} p.m.</small>`}</b></button>`}).join('')||'<p class="zacht">Nog niets.</p>')};
   return`<div class="in"><p class="zacht">Alles wat vanzelf terugkomt, omgerekend naar een maand.</p>${deel('uit','Uitgaven')}${deel('in','Inkomen')}<div class="acties"><button class="vol" data-vast>Vaste post toevoegen</button></div></div>`;
 }
 function categorie(id){
   const p=stand(M).uitc.concat(stand(M).inc).find(p=>p.id===id)||{...S.potjes[id],id,b:budget(id,M),op:0},inn=catsoort(p)==='in',r=p.b-p.op,b=budgetdoc(id,M);
   const y=M.slice(0,4),z=[...Array(12)].map((_,i)=>{const m=y+'-'+pad(i+1);return{m,c:posten(m).reduce((t,x)=>t+(x.pot===id&&x.soort===catsoort(p)?x.c:0),0)}}),top=Math.max(1,...z.map(x=>x.c));
   const a=posten(M).filter(x=>x.pot===id&&catvan(x));
-  const per=b?.per&&b.per!=='maand'&&b.inv?`, ${kort(b.inv)} per ${b.per}`:'',te=!inn&&p.b&&r<0;
-  return`<div class="in">${ring(te?1:p.b?(inn?p.op:r)/p.b:0,te?'#ff8a78':kl(p.kleur),inn?'Binnen':!p.b?'Uitgegeven':te?'Te veel':'Over',inn||!p.b?p.op:Math.abs(r),p.b?`${inn?'verwacht':'van'} ${kort(p.b)}${per}`:'geen budget')}
+  const per=b?.per==='kies'?`, ${hoevaak(b)}`:b?.per&&b.per!=='maand'&&b.inv?`, ${kort(b.inv)} per ${b.per}`:'',te=!inn&&p.b&&r<0;
+  return`<div class="in">${ring(te?1:p.b?(inn?p.op:r)/p.b:0,te?'#ff8a78':kl(p.kleur),inn?'Binnen':!p.b?'Uitgegeven':te?'Te veel':'Over',inn||!p.b?p.op:Math.abs(r),p.b?`${inn?'verwacht':'van'} ${kort(p.b)}${per}`:b?.per==='kies'?`alleen ${hoevaak(b)}`:'geen budget')}
   <div class="acties mid"><button class="licht" data-potwijzig="${esc(id)}">Categorie wijzigen</button></div>
   <div class="zuil">${z.map(x=>`<button data-m="${x.m}" class="${x.m===M?'nu':''}" aria-label="${dt(x.m,{month:'long'})}, ${eur(x.c)}"><i style="height:${x.c?Math.max(3,x.c/top*118):0}px"></i>${dt(x.m,{month:'narrow'})}</button>`).join('')}</div>
   ${groep(a,x=>rij(x))||'<p class="stil">Nog niets in deze maand.</p>'}</div>`;
@@ -600,16 +624,22 @@ async function bewaar(form,err,taken,na){
 /* ---- vaste dag, zoals de dag waarop je salaris komt ---- */
 const DAGEN=[...Array(31)].map((_,i)=>`<option value="${i+1}">${i<30?'De '+(i+1)+'e':'De laatste dag van de maand'}</option>`).join('');
 $('dagin').innerHTML=DAGEN;$('pdag').innerHTML='<option value="">Geen vaste dag</option>'+DAGEN;
+for(const p of['mnd','pmnd'])$(p+'s').innerHTML=MND.map((n,i)=>`<label class="pick"><input type="checkbox" id="${p}${i+1}"><span>${n}</span></label>`).join('');
+const mnden=(p,a)=>{const l=MND.map((_,i)=>$(p+(i+1)));if(a)l.forEach((e,i)=>e.checked=a.includes(i+1));return l.flatMap((e,i)=>e.checked?i+1:[])};
+const vraagdag=s=>s==='in'?'Op welke dag krijg je het?':'Op welke dag betaal je het?';
+// eerste keer op of na datum d
+const begin=(n,d)=>volgende({...n,start:d,eind:undefined,skip:undefined},d);
 const opdag=(m,d)=>m+'-'+pad(Math.min(d,last(m)));
 // de maandelijkse posten van een categorie die in of na maand m nog komen
-const maandelijks=(pot,m)=>vals(S.vast).map(v=>({...norm(v),id:v.id})).filter(v=>v.pot===pot&&v.per==='maand'&&(!v.eind||v.eind>=m+'-01'));
-function dagtaken(pot,m,c,oudc){ // wat er moet veranderen als je bij een categorie een dag kiest
+const maandelijks=(pot,m)=>vals(S.vast).map(v=>({...norm(v),id:v.id})).filter(v=>v.pot===pot&&(v.per==='maand'||v.per==='kies')&&(!v.eind||v.eind>=m+'-01'));
+function dagtaken(pot,m,c,oudc,soort,per,mnd){ // wat er moet veranderen als je bij een categorie een dag kiest
   const a=maandelijks(pot,m),v=a[0],dag=+$('pdag').value;if($('lpdag').hidden||a.length>1)return[];
-  if(!v){if(!dag||!c)return[];const al=posten(m).some(p=>p.pot===pot),b=al?shift(m,1):m; // deze maand al ontvangen: vanaf de volgende
-    return[['vast/'+nid(),{soort:'in',c,wat:'',pot,per:'maand',start:opdag(b,dag),dag,door:me,t:Date.now()}]]}
+  const maak=(o,b)=>{const n={...o,per,dag};delete n.mnd;if(per==='kies')n.mnd=mnd;n.start=begin(n,b+'-01');return n};
+  if(!v){if(!dag||!c)return[];const al=posten(m).some(p=>p.pot===pot),b=al?shift(m,1):m; // deze maand al geboekt: vanaf de volgende
+    return[['vast/'+nid(),maak({soort,c,wat:'',pot,door:me,t:Date.now()},b)]]}
   if(!dag)return stop(v.id,m+'-01');
-  const nc=c&&v.c===oudc?c:v.c;if(nc===v.c&&dag===(v.dag||+v.start.slice(8)))return[];
-  const {id,...rest}=v,b=v.start.slice(0,7)>m?v.start.slice(0,7):m,n={...rest,c:nc,dag,start:opdag(b,dag)};
+  const nc=c&&v.c===oudc?c:v.c;if(nc===v.c&&dag===(v.dag||+v.start.slice(8))&&per===v.per&&String(v.mnd||'')===String(per==='kies'?mnd:''))return[];
+  const {id,...rest}=v,n=maak({...rest,c:nc},v.start.slice(0,7)>m?v.start.slice(0,7):m);
   if(n.eind&&n.eind<n.start)return stop(id,m+'-01');
   return v.start>=m+'-01'?[['vast/'+id,n]]:[['vast/'+nid(),n],...stop(id,m+'-01')];
 }
@@ -624,20 +654,22 @@ function chips(sel){
 function vorm(){
   const cat=S.potjes[radio('pot')];tint('dPost',cat?kl(cat.kleur):ACCENT);
   const een=!!post?.datum&&$('bereik').value==='een',per=een?'':radio('per'),c=centen($('bedrag').value);
-  $('lbereik').hidden=!post?.datum;$('lper').hidden=een;$('leind').hidden=!per;$('ldag').hidden=!(per&&PER[per][3]&&radio('soort')==='in');$('ldatum').textContent=per?(post?.datum?'Vanaf':'Eerste keer'):'Datum';
-  $('omreken').textContent=per&&c&&per!=='maand'?`Dat is gemiddeld ${kort(permaand(c,per))} per maand.`:'';
+  $('lbereik').hidden=!post?.datum;$('lper').hidden=een;$('leind').hidden=!per;$('ldag').hidden=!(per&&PER[per][3]);$('tdag').textContent=vraagdag(radio('soort'));$('lmnd').hidden=per!=='kies';$('ldatum').textContent=per?(post?.datum||per==='kies'?'Vanaf':'Eerste keer'):'Datum';
+  $('omreken').textContent=per&&c&&per!=='maand'&&(per!=='kies'||mnden('mnd').length)?`Dat is gemiddeld ${kort(permaand(c,per,mnden('mnd')))} per maand.`:'';
 }
 function openPost(ref,pre={}){
   const v=ref&&(ref.datum?S.vast[ref.id]&&norm(S.vast[ref.id]):S.posten[ref.id]);post=v?ref:null;
   radio('soort',v?.soort||pre.soort||'uit');$('bedrag').value=v?invoer(v.c):'';$('wat').value=v?.wat||'';
   $('datum').value=v?ref.datum||v.datum:pre.datum||(M===nu()?today():M+'-01');$('eind').value=v?.eind||'';$('bereik').value='';$('dagin').value=v?.dag||+$('datum').value.slice(8);
   $('pers').innerHTML=keuze('per',[['','Eenmalig'],...Object.entries(PER).map(([k,x])=>[k,x[0].slice(4).replace(/^[a-z]/,l=>l.toUpperCase())])],v?(ref.datum?v.per:''):pre.per||'');
+  mnden('mnd',v?.mnd||[]);
   $('weg').hidden=!v;$('wis').textContent=ref?.datum?'Verwijder alleen deze':'Verwijder';$('wisAl').hidden=!ref?.datum;$('ePost').textContent='';
   chips(v?v.pot:pre.pot);vorm();
   $('eerder').innerHTML=[...new Set(Object.values(S.posten).map(x=>x.wat).filter(Boolean))].slice(-60).map(w=>`<option value="${esc(w)}">`).join('');
   toon('dPost',[ref,pre]);if(!v)$('bedrag').focus();
 }
 $('fPost').onchange=e=>{
+  if(e.target.name==='per'&&e.target.value==='kies'&&!mnden('mnd').length)mnden('mnd',[+($('datum').value||M).slice(5,7)]);
   if(e.target.id==='dagin'&&$('datum').value)$('datum').value=opdag($('datum').value.slice(0,7),+e.target.value);
   if(e.target.id==='datum'&&e.target.value)$('dagin').value=+e.target.value.slice(8);
   if(e.target.name==='soort'||e.target.id==='datum')chips(radio('pot'));
@@ -657,10 +689,12 @@ $('fPost').onsubmit=e=>{e.preventDefault();
   const oudv=post?.datum&&S.vast[post.id]&&norm(S.vast[post.id]),oud=oudv||post&&S.posten[post.id];
   const een=!!oudv&&$('bereik').value==='een',per=een?'':radio('per'),eind=per&&$('eind').value;
   if(eind&&eind<d)return E('De einddatum ligt voor de eerste keer.');
-  const x={soort:radio('soort'),c,wat:$('wat').value.trim(),pot:radio('pot')||'',door:oud?.door??me,t:oud?.t??Date.now()},taken=[];
+  if(per==='kies'&&!mnden('mnd').length)return E('Kies minstens één maand.');
+  let toonM=d;const x={soort:radio('soort'),c,wat:$('wat').value.trim(),pot:radio('pot')||'',door:oud?.door??me,t:oud?.t??Date.now()},taken=[];
   const knip=oudv&&(post.datum<d?post.datum:d);
   if(per){
     const n={...x,per,start:d,dag:!$('ldag').hidden&&opdag(d.slice(0,7),+$('dagin').value)===d?+$('dagin').value:oudv?.dag&&d===post.datum&&oudv.per===per?oudv.dag:+d.slice(8)};if(eind)n.eind=eind;if(oudv?.skip)n.skip=oudv.skip;
+    if(per==='kies'){n.mnd=mnden('mnd');toonM=n.start=begin(n,d);if(eind&&eind<n.start)return E('Tussen deze datums valt geen betaling.')}
     if(oudv&&oudv.start>=knip)taken.push(['vast/'+post.id,n]);
     else{taken.push(['vast/'+nid(),n]);if(oudv)taken.push(...stop(post.id,knip));else if(oud)taken.push(['posten/'+post.id,null])}
   }else{
@@ -668,7 +702,7 @@ $('fPost').onsubmit=e=>{e.preventDefault();
     if(oud&&!oudv)taken.push(['posten/'+post.id,n]);
     else{taken.push(['posten/'+nid(),n]);if(oudv)taken.push(...(een?sla(post.id,post.datum):stop(post.id,knip)))}
   }
-  const was=!!oud;bewaar($('fPost'),'ePost',taken,()=>{M=d.slice(0,7);dag=d;volgJaar();render();toast(was?'Aangepast':kort(c)+' bijgeschreven')});
+  const was=!!oud;bewaar($('fPost'),'ePost',taken,()=>{M=toonM.slice(0,7);dag=toonM;volgJaar();render();toast(was?'Aangepast':kort(c)+' bijgeschreven')});
 };
 function wis(taken,oud,t){return schrijf(taken).then(ok=>{if(ok){$('dPost').close();toast(t,()=>schrijf([oud]))}})}
 $('wis').onclick=()=>{const{id,datum}=post,v=datum?S.vast[id]:S.posten[id];if(!v)return $('dPost').close();
@@ -678,15 +712,17 @@ $('wisAl').onclick=()=>{const{id,datum}=post,v=S.vast[id];if(!v)return $('dPost'
 /* ---- categorieën ---- */
 let potId=null,potM=M;
 function potlabel(){
-  $('lpdag').hidden=radio('psoort')!=='in'||radio('pper')!=='maand'||$('geldt').value==='x'||!!$('lpdag').dataset.veel||$('dPost').open;
-  $('pdagtip').textContent=$('pdag').value?'Het bedrag wordt dan elke maand op die dag vanzelf bijgeschreven.':'';
+  const pk=radio('pper');$('lpmnd').hidden=pk!=='kies';$('tpdag').textContent=vraagdag(radio('psoort'));
+  $('lpdag').hidden=!['maand','kies'].includes(pk)||$('geldt').value==='x'||!!$('lpdag').dataset.veel||$('dPost').open;
+  $('pdagtip').textContent=$('pdag').value?`Het hele bedrag wordt dan ${pk==='kies'?'in die maanden':'elke maand'} op die dag vanzelf bijgeschreven.`:'';
   $('pblabel').textContent=radio('psoort')==='in'?'Verwacht bedrag in euro (mag leeg)':'Budget in euro (mag leeg)'}
-$('psoort').onchange=$('ppers').onchange=$('geldt').onchange=$('pdag').onchange=potlabel;
+$('ppers').onchange=()=>{if(radio('pper')==='kies'&&!mnden('pmnd').length)mnden('pmnd',[+potM.slice(5)]);potlabel()};
+$('psoort').onchange=$('geldt').onchange=$('pdag').onchange=potlabel;
 $('kleuren').onchange=()=>tint('dPot',kl(radio('kleur')));$('dkleuren').onchange=()=>tint('dDoel',kl(radio('dkleur')));
 function openPot(id,s='uit',m=M){
   const p=S.potjes[id];potId=p?id:null;potM=m;const b=p&&budgetdoc(id,m);
   $('pnaam').value=p?.naam||'';$('pbudget').value=b?.c?invoer(b.inv??b.c):'';$('geldt').value=b?.x?'x':'';
-  $('ppers').innerHTML=keuze('pper',['dag','week','maand','kwartaal','jaar'].map(k=>[k,k]),b?.per||'maand');
+  $('ppers').innerHTML=keuze('pper',[...['dag','week','maand','kwartaal','jaar'].map(k=>[k,k]),['kies','kies maanden']],b?.per||'maand');mnden('pmnd',b?.mnd||[]);
   radio('psoort',catsoort(p||{soort:s}));potlabel();$('psoort').hidden=$('lgeldt').hidden=$('potweg').hidden=false;
   $('psoort').hidden=!!p;$('lgeldt').hidden=$('potweg').hidden=!p;$('ePot').textContent='';
   {const a=p?maandelijks(id,m):[];$('pdag').value=a.length===1?a[0].dag||+a[0].start.slice(8):'';$('lpdag').dataset.veel=a.length>1?'1':''}potlabel();
@@ -698,16 +734,17 @@ $('fPot').onsubmit=e=>{e.preventDefault();
   const naam=$('pnaam').value.trim(),inv=centen($('pbudget').value||'0'),per=radio('pper'),m=potM;
   if(!naam){$('ePot').textContent='Geef de categorie een naam.';$('pnaam').focus();return}
   if(inv===null){$('ePot').textContent='Dit bedrag klopt niet. Schrijf het als 250 of 250,50.';$('pbudget').focus();return}
-  if(!$('lpdag').hidden&&$('pdag').value&&!inv&&!(potId&&maandelijks(potId,m).length)){$('ePot').textContent='Vul ook in hoeveel je krijgt.';$('pbudget').focus();return}
-  const id=potId||nid(),oud=S.potjes[id],soort=radio('psoort'),b={pot:id,m,c:permaand(inv,per),per,inv},xk=m+'_'+id+'_x',taken=[];
+  if(!$('lpdag').hidden&&$('pdag').value&&!inv&&!(potId&&maandelijks(potId,m).length)){$('ePot').textContent=radio('psoort')==='in'?'Vul ook in hoeveel je krijgt.':'Vul ook in hoeveel je betaalt.';$('pbudget').focus();return}
+  if(per==='kies'&&!mnden('pmnd').length){$('ePot').textContent='Kies minstens één maand.';return}
+  const id=potId||nid(),oud=S.potjes[id],soort=radio('psoort'),mnd=mnden('pmnd'),b={pot:id,m,c:per==='kies'?inv:permaand(inv,per),per,inv,...(per==='kies'?{mnd}:{})},xk=m+'_'+id+'_x',taken=[];
   taken.push(['potjes/'+id,{...(oud||{van:m,t:Date.now()}),soort,naam,icoon:radio('icoon'),kleur:+radio('kleur')}]);
   if(potId&&$('geldt').value==='x')taken.push(['budgets/'+xk,{...b,x:true}]);
-  else{const h=budgetdoc(id,m);if(!h||h.x||(h.inv??h.c)!==inv||(h.per||'maand')!==per)taken.push(['budgets/'+m+'_'+id,b]);if(S.budgets[xk])taken.push(['budgets/'+xk,null])}
-  taken.push(...dagtaken(id,m,inv,oud?budgetdoc(id,m)?.inv??budgetdoc(id,m)?.c:0));
+  else{const h=budgetdoc(id,m);if(!h||h.x||(h.inv??h.c)!==inv||(h.per||'maand')!==per||String(h.mnd||'')!==String(b.mnd||''))taken.push(['budgets/'+m+'_'+id,b]);if(S.budgets[xk])taken.push(['budgets/'+xk,null])}
+  taken.push(...dagtaken(id,m,inv,oud?budgetdoc(id,m)?.inv??budgetdoc(id,m)?.c:0,soort,per,mnd));
   bewaar($('fPot'),'ePot',taken,()=>{if($('dPost').open){radio('soort',soort);chips(id);vorm()}});
 };
 $('potweg').onclick=async()=>{const id=potId,oud={...S.potjes[id]};
-  const vs=oud.soort==='in'?maandelijks(id,potM):[],terug=[['potjes/'+id,oud],...vs.map(v=>['vast/'+v.id,{...S.vast[v.id]}])]; // het vaste inkomen stopt mee
+  const vs=vals(S.vast).filter(v=>v.pot===id&&(!v.eind||v.eind>=potM+'-01')&&!(v.tot&&v.tot<potM)),terug=[['potjes/'+id,oud],...vs.map(v=>['vast/'+v.id,{...S.vast[v.id]}])]; // wat vanzelf terugkomt, stopt mee
   if(await schrijf([['potjes/'+id,{...oud,tot:shift(potM,-1)}],...vs.flatMap(v=>stop(v.id,potM+'-01'))])){$('dPot').close();ga('');toast(oud.naam+' verwijderd',()=>schrijf(terug))}};
 
 /* ---- sparen ---- */
@@ -819,7 +856,7 @@ const beurtvorm=()=>{$('lbeurt').hidden=!radio('tper')||leden().length<2};
 function openTaak(id,wie=''){
   const t=S.taken[id];taakId=t?id:null;$('taakkop').textContent=t?'Taak wijzigen':'Nieuwe taak';$('ttitel').value=t?.titel||'';$('tdatum').value=t?t.datum||'':today();$('tbeurt').checked=!!t?.beurt;$('eTaak').textContent='';$('taakweg').hidden=!t;
   $('twie').innerHTML=keuze('twie',[...leden().map(l=>[l.id,esc(l.naam),'--c:'+kl(l.kleur)]),['','Iedereen']],t?(S.leden[t.wie]?t.wie:''):S.leden[wie]?wie:'')+`<button type="button" id="tnieuw">${PLUS}Persoon</button>`;
-  $('tpers').innerHTML=keuze('tper',[['','Eenmalig'],...Object.entries(PER).map(([k,x])=>[k,x[0].slice(4).replace(/^[a-z]/,l=>l.toUpperCase())])],t?.per||'');beurtvorm();
+  $('tpers').innerHTML=keuze('tper',[['','Eenmalig'],...Object.entries(PER).filter(([k])=>k!=='kies').map(([k,x])=>[k,x[0].slice(4).replace(/^[a-z]/,l=>l.toUpperCase())])],t?.per||'');beurtvorm();
   toon('dTaak',[id,wie]);if(!t)$('ttitel').focus();
 }
 $('fTaak').onchange=beurtvorm;$('twie').onclick=e=>{if(e.target.closest('#tnieuw'))openLid()};

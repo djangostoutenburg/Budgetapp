@@ -8,7 +8,7 @@ De hele app zit in `public/index.html`, zonder bouwstap.
 - **Op een eigen webadres (Firebase)**: `public/firebase.js` regelt accounts met e-mail en wachtwoord, huishoudens en Firestore. `firestore.rules` bepaalt wie wat mag: alleen leden van een huishouden zien de gegevens, en lid word je met een uitnodigingslink die een week werkt.
 - **Los geopend in een browser**: gegevens blijven in `localStorage` van die browser en worden niet gedeeld.
 
-Bedragen worden opgeslagen in hele centen. Tests: `node test.mjs`, `node test-samen.mjs` en `node test-loon.mjs` (vereist Playwright).
+Bedragen worden opgeslagen in hele centen. Tests: `node test.mjs`, `node test-samen.mjs`, `node test-loon.mjs` en `node test-vooruit.mjs` (vereist Playwright).
 
 ## Online zetten
 

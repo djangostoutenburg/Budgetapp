@@ -98,7 +98,7 @@ for(const mag of [true,false]){
   const nu=await g.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'});
   // iemand anders schrijft bij terwijl het boekje openstaat
   await g.evaluate(nu=>{D['posten/x']={soort:'uit',c:1250,wat:'Bakker',pot:'',datum:nu,y:+nu.slice(0,4),t:1,door:'u2'};geel()},nu);
-  await g.click('#menu [data-ga=boekje]');await g.waitForSelector('.rij:has-text("Bakker"):has-text("Noor")');
+  await g.click('#menu [data-ga=boekje]');await g.waitForSelector('#inhoud .rij:has-text("Bakker"):has-text("Noor")');
   await g.evaluate(()=>window.kapot=true);await g.click('#plus');await g.fill('#bedrag','9');await g.click('#fPost .vol');
   await g.waitForSelector('text=Niet opgeslagen');assert.equal(await g.inputValue('#bedrag'),'9');
 }
