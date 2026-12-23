@@ -130,7 +130,7 @@ label.mid{text-align:center}
 .pick span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;background:var(--op);border-radius:16px;font-weight:600;transition:background .2s,color .2s;white-space:nowrap}
 .pick input:checked+span{background:var(--a);color:#0a0b0e}.pick input:focus-visible+span{outline:2px solid var(--a);outline-offset:2px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#0a0b0e;border-radius:22px;padding:4px}.seg .pick span{background:none;border-radius:18px;color:var(--soft)}.seg .pick input:checked+span{background:#2c3038;color:var(--ink)}
-.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pers .pick:last-child{grid-column:span 4}.zes{grid-template-columns:repeat(6,1fr)}.vier .pick span{padding:0 2px;font-size:14.5px;letter-spacing:-.03em}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kopmnd{display:flex;justify-content:space-between;align-items:center}.kopmnd .link{min-height:32px;margin-block:-6px}.zes{grid-template-columns:repeat(6,1fr)}.vier .pick span{padding:0 2px;font-size:14.5px;letter-spacing:-.03em}
 form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:10px 0;z-index:1}
 .chips{display:flex;flex-wrap:wrap;gap:7px}.chips .pick i{display:grid;place-items:center;margin-left:-3px;color:var(--c)}.chips .pick input:checked+span i{color:inherit}.chips .pick i svg{width:19px;height:19px}.chips>button{font-weight:600;font-size:15.5px;padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;color:var(--a);border-radius:16px;box-shadow:inset 0 0 0 1.5px #3a3f49}.chips>button svg{width:17px;height:17px}
 #chips .pick input:checked+span{background:var(--c,var(--a))}
@@ -174,7 +174,7 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
   <div class="lab">Categorie<div class="chips" id="chips"></div></div>
   <label id="lbereik">Deze wijziging geldt<select id="bereik"><option value="">vanaf deze datum</option><option value="een">alleen deze keer</option></select></label>
   <div class="lab" id="lper">Hoe vaak<div class="vier" id="pers"></div><p class="zacht" id="omreken" style="font-weight:400"></p></div>
-  <div class="lab" id="lmnd">In welke maanden?<div class="vier zes" id="mnds"></div></div>
+  <div class="lab" id="lmnd"><div class="kopmnd">In welke maanden?<button type="button" class="link" id="mndal"></button></div><div class="vier zes" id="mnds"></div><p class="zacht" id="mndtip" style="font-weight:400"></p></div>
   <label id="ldag"><span id="tdag"></span><select id="dagin"></select></label>
   <div class="duo"><label><span id="ldatum">Datum</span><input type="date" id="datum"></label><label id="leind">Tot en met (mag leeg)<input type="date" id="eind"></label></div>
   <p class="err" id="ePost" role="alert"></p>
@@ -186,8 +186,8 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
   <div class="seg" id="psoort"><label class="pick"><input type="radio" name="psoort" value="uit"><span>Uitgave</span></label><label class="pick"><input type="radio" name="psoort" value="in"><span>Inkomen</span></label></div>
   <label>Naam van de categorie<input id="pnaam" maxlength="30" autocomplete="off"></label>
   <label class="mid"><span id="pblabel"></span><input class="bedrag" id="pbudget" inputmode="decimal" autocomplete="off" placeholder="0,00"></label></div>
-  <div class="lab">Dat bedrag is per<div class="vier" style="grid-template-columns:repeat(3,1fr)" id="ppers"></div></div>
-  <div class="lab" id="lpmnd">In welke maanden?<div class="vier zes" id="pmnds"></div></div>
+  <div class="lab">Dat bedrag is per<div class="vier" style="grid-template-columns:repeat(5,1fr)" id="ppers"></div></div>
+  <div class="lab" id="lpmnd"><div class="kopmnd">In welke maanden?<button type="button" class="link" id="pmndal"></button></div><div class="vier zes" id="pmnds"></div><p class="zacht" id="pmndtip" style="font-weight:400"></p></div>
   <label id="lpdag"><span id="tpdag"></span><select id="pdag"></select><span class="zacht" style="font-weight:400" id="pdagtip"></span></label>
   <label id="lgeldt">Vanaf welke maand?<select id="geldt"></select></label>
   <div class="lab">Kleur<div class="chips tek verf" id="kleuren"></div></div>
@@ -627,8 +627,19 @@ $('dagin').innerHTML=DAGEN;$('pdag').innerHTML='<option value="">Geen vaste dag<
 for(const p of['mnd','pmnd'])$(p+'s').innerHTML=MND.map((n,i)=>`<label class="pick"><input type="checkbox" id="${p}${i+1}"><span>${n}</span></label>`).join('');
 const mnden=(p,a)=>{const l=MND.map((_,i)=>$(p+(i+1)));if(a)l.forEach((e,i)=>e.checked=a.includes(i+1));return l.flatMap((e,i)=>e.checked?i+1:[])};
 const vraagdag=s=>s==='in'?'Op welke dag krijg je het?':'Op welke dag betaal je het?';
-// een eerdere maand aangetikt: laat het dan ook eerder beginnen, maar nooit vanzelf in het verleden
-const eerder=(p,m)=>mnden(p).map(i=>m.slice(0,5)+pad(i)).find(k=>k>=nu()&&k<m);
+const ALLE=MND.map((_,i)=>i+1);
+// per maand met niet alle maanden aangevinkt wordt bewaard als 'kies'
+const herhaal=(n,p)=>{const x=radio(n);return x==='maand'&&mnden(p).length<12?'kies':x};
+// de eerste maand van het jaar van m, maar nooit vanzelf in het verleden
+const vroegst=m=>{const n=nu(),j=m.slice(0,4)+'-01';return m<=n?m:j>n?j:n};
+// een eerdere maand aangevinkt: laat het dan ook eerder beginnen
+const eerder=(vak,m)=>{const k=m.slice(0,5)+pad(+vak.id.match(/\d+$/)[0]);return vak.checked&&k>=nu()&&k<m?k:''};
+function mndtip(p,m){const a=mnden(p),k=m&&a.length&&[...Array(12)].map((_,i)=>shift(m,i)).find(x=>a.includes(+x.slice(5)));
+  $(p+'al').textContent=a.length===12?'Alles uit':'Alles aan';
+  $(p+'tip').textContent=k?`Begint in ${dt(k,{month:'long',year:'numeric'})} en komt ${a.length===12?'elke maand terug':'elk jaar terug in '+rijtje(a.map(i=>MND[i-1]))}.`:a.length?'':'Vink aan in welke maanden.'}
+let datum0=''; // de datum die de app zelf invulde; pas die mag vanzelf verschuiven
+function jaarstart(){const d=$('datum').value;if(!post&&d&&d===datum0){$('datum').value=datum0=opdag(vroegst(d.slice(0,7)),+$('dagin').value);chips(radio('pot'))}}
+$('mndal').onclick=()=>{mnden('mnd',mnden('mnd').length===12?[]:ALLE);vorm()};$('pmndal').onclick=()=>{mnden('pmnd',mnden('pmnd').length===12?[]:ALLE);potlabel()};
 // eerste keer op of na datum d
 const begin=(n,d)=>volgende({...n,start:d,eind:undefined,skip:undefined},d);
 const opdag=(m,d)=>m+'-'+pad(Math.min(d,last(m)));
@@ -658,24 +669,24 @@ function chips(sel){
 }
 function vorm(){
   const cat=S.potjes[radio('pot')];tint('dPost',cat?kl(cat.kleur):ACCENT);
-  const een=!!post?.datum&&$('bereik').value==='een',per=een?'':radio('per'),c=centen($('bedrag').value);
-  $('lbereik').hidden=!post?.datum;$('lper').hidden=een;$('leind').hidden=!per;$('ldag').hidden=!(per&&PER[per][3]);$('tdag').textContent=vraagdag(radio('soort'));$('lmnd').hidden=per!=='kies';$('ldatum').textContent=per?(post?.datum||per==='kies'?'Vanaf':'Eerste keer'):'Datum';
+  const een=!!post?.datum&&$('bereik').value==='een',per=een?'':herhaal('per','mnd'),c=centen($('bedrag').value);
+  $('lbereik').hidden=!post?.datum;$('lper').hidden=een;$('leind').hidden=!per;$('ldag').hidden=!(per&&PER[per][3]);$('tdag').textContent=vraagdag(radio('soort'));$('lmnd').hidden=per!=='maand'&&per!=='kies';mndtip('mnd',$('datum').value.slice(0,7));$('ldatum').textContent=per?(post?.datum||per==='kies'?'Vanaf':'Eerste keer'):'Datum';
   $('omreken').textContent=per&&c&&per!=='maand'&&(per!=='kies'||mnden('mnd').length)?`Dat is gemiddeld ${kort(permaand(c,per,mnden('mnd')))} per maand.`:'';
 }
 function openPost(ref,pre={}){
   const v=ref&&(ref.datum?S.vast[ref.id]&&norm(S.vast[ref.id]):S.posten[ref.id]);post=v?ref:null;
   radio('soort',v?.soort||pre.soort||'uit');$('bedrag').value=v?invoer(v.c):'';$('wat').value=v?.wat||'';
   $('datum').value=v?ref.datum||v.datum:pre.datum||(M===nu()?today():M+'-01');$('eind').value=v?.eind||'';$('bereik').value='';$('dagin').value=v?.dag||+$('datum').value.slice(8);
-  $('pers').innerHTML=keuze('per',[['','Eenmalig'],...Object.entries(PER).map(([k,x])=>[k,x[0].slice(4).replace(/^[a-z]/,l=>l.toUpperCase())])],v?(ref.datum?v.per:''):pre.per||'');
-  mnden('mnd',v?.mnd||[]);
+  $('pers').innerHTML=keuze('per',[['','Eenmalig'],...Object.entries(PER).filter(([k])=>k!=='kies').map(([k,x])=>[k,x[0].slice(4).replace(/^[a-z]/,l=>l.toUpperCase())])],v?(ref.datum?v.per==='kies'?'maand':v.per:''):pre.per||'');
+  mnden('mnd',v?.mnd||ALLE);datum0=v?'':$('datum').value;if(!v&&pre.per)jaarstart();
   $('weg').hidden=!v;$('wis').textContent=ref?.datum?'Verwijder alleen deze':'Verwijder';$('wisAl').hidden=!ref?.datum;$('ePost').textContent='';
   chips(v?v.pot:pre.pot);vorm();
   $('eerder').innerHTML=[...new Set(Object.values(S.posten).map(x=>x.wat).filter(Boolean))].slice(-60).map(w=>`<option value="${esc(w)}">`).join('');
   toon('dPost',[ref,pre]);if(!v)$('bedrag').focus();
 }
 $('fPost').onchange=e=>{
-  if(/^mnd\d/.test(e.target.id)&&$('datum').value){const k=eerder('mnd',$('datum').value.slice(0,7));if(k){$('datum').value=opdag(k,+$('dagin').value);chips(radio('pot'))}}
-  if(e.target.name==='per'&&e.target.value==='kies'&&!mnden('mnd').length)mnden('mnd',[+($('datum').value||M).slice(5,7)]);
+  if(/^mnd\d/.test(e.target.id)&&$('datum').value){const k=eerder(e.target,$('datum').value.slice(0,7));if(k){$('datum').value=opdag(k,+$('dagin').value);chips(radio('pot'))}}
+  if(e.target.name==='per'&&e.target.value==='maand')jaarstart();
   if(e.target.id==='dagin'&&$('datum').value)$('datum').value=opdag($('datum').value.slice(0,7),+e.target.value);
   if(e.target.id==='datum'&&e.target.value)$('dagin').value=+e.target.value.slice(8);
   if(e.target.name==='soort'||e.target.id==='datum')chips(radio('pot'));
@@ -693,7 +704,7 @@ $('fPost').onsubmit=e=>{e.preventDefault();
   if(!c){E('Vul een bedrag in, bijvoorbeeld 24,95.');$('bedrag').focus();return}
   if(!/^\d{4}-\d\d-\d\d$/.test(d))return E('Kies een datum.');
   const oudv=post?.datum&&S.vast[post.id]&&norm(S.vast[post.id]),oud=oudv||post&&S.posten[post.id];
-  const een=!!oudv&&$('bereik').value==='een',per=een?'':radio('per'),eind=per&&$('eind').value;
+  const een=!!oudv&&$('bereik').value==='een',per=een?'':herhaal('per','mnd'),eind=per&&$('eind').value;
   if(eind&&eind<d)return E('De einddatum ligt voor de eerste keer.');
   if(per==='kies'&&!mnden('mnd').length)return E('Kies minstens één maand.');
   let toonM=d;const x={soort:radio('soort'),c,wat:$('wat').value.trim(),pot:radio('pot')||'',door:oud?.door??me,t:oud?.t??Date.now()},taken=[];
@@ -718,19 +729,19 @@ $('wisAl').onclick=()=>{const{id,datum}=post,v=S.vast[id];if(!v)return $('dPost'
 /* ---- categorieën ---- */
 let potId=null,potM=M;
 function potlabel(){
-  const pk=radio('pper');$('lpmnd').hidden=pk!=='kies';$('tpdag').textContent=vraagdag(radio('psoort'));
+  const pk=herhaal('pper','pmnd');$('lpmnd').hidden=pk!=='maand'&&pk!=='kies';mndtip('pmnd',$('geldt').value==='x'?potM:$('geldt').value);$('tpdag').textContent=vraagdag(radio('psoort'));
   $('lpdag').hidden=!['maand','kies'].includes(pk)||$('geldt').value==='x'||!!$('lpdag').dataset.veel||$('dPost').open;
   $('pdagtip').textContent=$('pdag').value?`Het hele bedrag wordt dan ${pk==='kies'?'in die maanden':'elke maand'} op die dag vanzelf bijgeschreven.`:'';
   $('pblabel').textContent=radio('psoort')==='in'?'Verwacht bedrag in euro (mag leeg)':'Budget in euro (mag leeg)'}
-$('ppers').onchange=()=>{if(radio('pper')==='kies'&&!mnden('pmnd').length)mnden('pmnd',[+potM.slice(5)]);potlabel()};
-$('pmnds').onchange=()=>{const g=$('geldt').value,k=g!=='x'&&eerder('pmnd',g);if(k)$('geldt').value=k;potlabel()};
+$('ppers').onchange=potlabel;
+$('pmnds').onchange=e=>{const g=$('geldt').value,k=g!=='x'&&eerder(e.target,g);if(k)$('geldt').value=k;potlabel()};
 $('psoort').onchange=$('geldt').onchange=$('pdag').onchange=potlabel;
 $('kleuren').onchange=()=>tint('dPot',kl(radio('kleur')));$('dkleuren').onchange=()=>tint('dDoel',kl(radio('dkleur')));
 function openPot(id,s='uit',m=M){
   const p=S.potjes[id];potId=p?id:null;potM=m;const b=p&&budgetdoc(id,m);
   $('pnaam').value=p?.naam||'';$('pbudget').value=b?.c?invoer(b.inv??b.c):'';{const o=(v,t)=>`<option value="${v}">${t}</option>`,mt=k=>dt(k,{month:'long',year:'numeric'});
-  $('geldt').innerHTML=(p?o('x','Alleen '+mt(m)):'')+[...Array(25)].map((_,i)=>shift(m,i-12)).map(k=>o(k,'Vanaf '+mt(k))).join('')}$('geldt').value=b?.x?'x':m;
-  $('ppers').innerHTML=keuze('pper',[...['dag','week','maand','kwartaal','jaar'].map(k=>[k,k]),['kies','kies maanden']],b?.per||'maand');mnden('pmnd',b?.mnd||[]);
+  $('geldt').innerHTML=(p?o('x','Alleen '+mt(m)):'')+[...Array(25)].map((_,i)=>shift(m,i-12)).map(k=>o(k,'Vanaf '+mt(k))).join('')}$('geldt').value=b?.x?'x':p?m:vroegst(m);
+  $('ppers').innerHTML=keuze('pper',['dag','week','maand','kwartaal','jaar'].map(k=>[k,k]),b?.per==='kies'?'maand':b?.per||'maand');mnden('pmnd',b?.mnd||ALLE);
   radio('psoort',catsoort(p||{soort:s}));potlabel();$('psoort').hidden=$('potweg').hidden=false;
   $('psoort').hidden=!!p;$('potweg').hidden=!p;$('ePot').textContent='';
   {const a=p?maandelijks(id,m):[];$('pdag').value=a.length===1?a[0].dag||+a[0].start.slice(8):'';$('lpdag').dataset.veel=a.length>1?'1':''}potlabel();
@@ -739,7 +750,7 @@ function openPot(id,s='uit',m=M){
   tint('dPot',kl(radio('kleur')));toon('dPot',[id,s,m]);if(!p)$('pnaam').focus();
 }
 $('fPot').onsubmit=e=>{e.preventDefault();
-  const naam=$('pnaam').value.trim(),inv=centen($('pbudget').value||'0'),per=radio('pper'),m=$('geldt').value==='x'?potM:$('geldt').value;
+  const naam=$('pnaam').value.trim(),inv=centen($('pbudget').value||'0'),per=herhaal('pper','pmnd'),m=$('geldt').value==='x'?potM:$('geldt').value;
   if(!naam){$('ePot').textContent='Geef de categorie een naam.';$('pnaam').focus();return}
   if(inv===null){$('ePot').textContent='Dit bedrag klopt niet. Schrijf het als 250 of 250,50.';$('pbudget').focus();return}
   if(!$('lpdag').hidden&&$('pdag').value&&!inv&&!(potId&&maandelijks(potId,potM).length)){$('ePot').textContent=radio('psoort')==='in'?'Vul ook in hoeveel je krijgt.':'Vul ook in hoeveel je betaalt.';$('pbudget').focus();return}

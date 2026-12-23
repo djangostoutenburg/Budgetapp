@@ -9,7 +9,7 @@ const dicht=d=>p.waitForSelector(d,{state:'hidden'}),kies=(n,v)=>p.locator(`labe
 const has=async(s,t)=>assert.ok((await p.innerText(s)).replace(/\s+/g,' ').includes(t),`${s} mist "${t}": ${await p.innerText(s)}`),shot=(n,o)=>shots&&p.screenshot({path:`${shots}/${n}.png`,...o});
 const db=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('huishoudboekje'))),vast=async pot=>{const d=await db(),id=Object.keys(d).find(k=>k.startsWith('potjes/')&&d[k].naam===pot)?.slice(7);return Object.entries(d).filter(([k,v])=>k.startsWith('vast/')&&v.pot===id).map(([,v])=>v).sort((a,b)=>a.start.localeCompare(b.start))};
 const cat=async(soort,naam,bedrag,{dag,mnd}={})=>{await p.locator(`#lijst [data-nieuw=${soort}]`).click();await p.fill('#pnaam',naam);await p.fill('#pbudget',bedrag);
-  if(mnd){await kies('pper','kies');await zet('pmnd',[[12,mnd.includes(12)],...mnd.map(i=>[i,true])]);if(shots)await shot('vooruit1')}
+  if(mnd){await p.click('#pmndal');await zet('pmnd',mnd.map(i=>[i,true]));if(shots)await shot('vooruit1')}
   if(dag)await p.selectOption('#pdag',String(dag));await p.click('#fPot .vol');await dicht('#dPot')};
 await p.fill('#inaam','Sam');await p.click('#fIn .vol');await dicht('#inlog');
 
@@ -19,8 +19,8 @@ assert.deepEqual((await vast('Huur')).map(v=>[v.start,v.dag,v.soort]),[['2026-12
 assert.deepEqual((await vast('Verzekering')).map(v=>[v.start,v.dag,v.per,v.mnd]),[['2027-01-15',15,'kies',[1,5,9]]]);
 await has('#lijst','niet deze maand');
 // los bijschrijven in gekozen maanden, en eentje vooruit in het volgende jaar
-await p.click('#plus');await p.fill('#bedrag','90');await p.fill('#wat','Waterschap');await kies('per','kies');assert.ok(await p.isChecked('#mnd12'));
-await zet('mnd',[[12,false]]);await p.click('#fPost .vol');await has('#ePost','minstens één maand');
+await p.click('#plus');await p.fill('#bedrag','90');await p.fill('#wat','Waterschap');await kies('per','maand');assert.ok(await p.isChecked('#mnd12'));
+await has('#mndtip','Begint in december 2026 en komt elke maand terug');await p.click('#mndal');await has('#mndtip','Vink aan');await p.click('#fPost .vol');await has('#ePost','minstens één maand');
 await zet('mnd',[[2,true],[8,true]]);await has('#omreken','€ 15 per maand');await p.selectOption('#dagin','31');if(shots)await shot('vooruit2');await p.click('#fPost .vol');await dicht('#dPost');
 await has('#kop','februari');const ws=Object.values(await db()).find(v=>v.wat==='Waterschap');assert.deepEqual([ws.start,ws.dag,ws.mnd],['2027-02-28',31,[2,8]]);
 await p.click('#plus');await p.fill('#bedrag','200');await p.fill('#wat','Uitje');await p.fill('#datum','2027-03-05');await p.click('#fPost .vol');await dicht('#dPost');
@@ -44,7 +44,7 @@ await naar(2);await p.click('#menu [data-ga=vast]');await has('#inhoud','in jan,
 await naar(-1);await p.locator('#lijst .strook',{hasText:'Verzekering'}).click();await p.click('[data-potwijzig]');assert.ok(await p.isChecked('#pmnd5')&&!await p.isChecked('#pmnd12'));await zet('pmnd',[[5,false],[6,true]]);await p.click('#fPot .vol');await dicht('#dPot');
 assert.deepEqual((await vast('Verzekering')).map(v=>[v.start,v.mnd]),[['2027-01-15',[1,6,9]]]);
 // terug naar elke maand: geen gekozen maanden meer
-await p.click('[data-potwijzig]');await kies('pper','maand');await p.click('#fPot .vol');await dicht('#dPot');const nv=await vast('Verzekering');assert.deepEqual([nv.length,nv[0].per,'mnd'in nv[0]],[1,'maand',false]);
+await p.click('[data-potwijzig]');await p.click('#pmndal');await p.click('#fPot .vol');await dicht('#dPot');const nv=await vast('Verzekering');assert.deepEqual([nv.length,nv[0].per,'mnd'in nv[0]],[1,'maand',false]);
 // taken houden hun eigen keuzes
 await p.click('.terug');await p.click('#menu [data-ga=taken]');await p.click('#plus');assert.equal(await p.locator('[name=tper][value=kies]').count(),0);
 assert.deepEqual(errs,[]);await b.close();console.log('vooruit ok');
