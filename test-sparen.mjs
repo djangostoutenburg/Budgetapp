@@ -21,7 +21,7 @@ let v=await plan();assert.deepEqual(v.map(x=>[x.start,x.dag,x.c,x.per,x.eind]),[
 await has('#inhoud','Zo ben je er in april 2027');await has('#inhoud','komt vr 25 dec');await has('#inhoud','Nog € 1.000 te gaan');await shot('spaar2');
 // telt mee: 3000 - 200 en in de vooruitblik 3000 - 500 - 200, tot het doel gehaald is
 await p.click('.terug');await p.click('.terug').catch(()=>{});await has('#kop','€ 2.800');await has('#menu','Je houdt over € 2.300');
-await p.click('#menu [data-ga=vooruit]');await has('#inhoud','Sparen € 200');await has('#inhoud','Vakantie');
+await p.click('#menu [data-ga=vooruit]');await has('#inhoud','Sparen en potjes € 200');await has('#inhoud','Vakantie');
 const rijen=async()=>(await p.locator('#inhoud .jr b').allInnerTexts()).map(t=>+t.replace(/[^\d]/g,''));
 assert.deepEqual(await rijen(),[2300,2300,2300,2300,2300,2500,2500,2500,2500,2500,2500,2500]);await shot('spaar3');
 // losse inleg: eerder klaar, en weer terug als je hem weghaalt
