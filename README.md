@@ -12,6 +12,6 @@ Bedragen worden opgeslagen in hele centen. Tests: `node test.mjs`, `node test-sa
 
 ## Online zetten
 
-`firebase deploy --only firestore:rules,hosting` zet de regels en de app live op https://budgetten-app.web.app. In de Firebase-console moet inloggen met e-mail en wachtwoord aanstaan.
+`node prijzen.mjs` haalt de nieuwste supermarktprijzen op (bron: [Checkjebon](https://github.com/supermarkt/checkjebon), MIT-licentie) en maakt `public/prijzen.json`; dat bestand staat niet in git. Daarna: `firebase deploy --only firestore:rules,hosting` zet de regels en de app live op https://budgetten-app.web.app. In de Firebase-console moet inloggen met e-mail en wachtwoord aanstaan.
 
 Test met de emulators: `firebase emulators:exec --project demo-budget 'node test-firebase.mjs'`. Zonder toegang tot gstatic.com wijst `FIREBASE_SDK` naar de map van het npm-pakket `firebase`.

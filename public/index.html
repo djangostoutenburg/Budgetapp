@@ -163,7 +163,7 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
     <button class="terug" data-ga="" aria-label="Terug"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 id="titel"></h2><div id="smaand"></div>
     <div class="zoek" id="zoek"><input id="q" type="search" placeholder="Zoek" aria-label="Zoek in het boekje"><select id="filter" aria-label="Categorie"></select></div>
-    <form class="zoek" id="fLijst" style="grid-template-columns:1fr auto" hidden><input id="lwat" type="search" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Zoek of typ een product" aria-label="Wat moet er op de lijst?"><button class="knop" style="background:var(--a);color:#0a0b0e;border-radius:18px;padding-inline:18px;font-weight:700">Zet erop</button><select id="lwinkel" aria-label="Winkel" style="grid-column:1/-1"></select><div id="lres" hidden></div></form>
+    <form class="zoek" id="fLijst" style="grid-template-columns:1fr auto" hidden><input id="lwat" type="search" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Zoek of typ een product" aria-label="Wat moet er op de lijst?"><button class="knop" style="background:var(--a);color:#0a0b0e;border-radius:18px;padding-inline:18px;font-weight:700">Zet erop</button><div class="duo" style="grid-column:1/-1"><select id="lwinkel" aria-label="Winkel"></select><select id="lsort" aria-label="Volgorde"><option value="">Laagste prijs</option><option value="e">Per kilo of liter</option></select></div><div id="lres" hidden></div></form>
   </div><div id="inhoud"></div>
     <div class="in" id="delen" hidden><div class="kaart"><h3>Iemand uitnodigen</h3>
       <ol id="uitleg"><li>Tik op <b>Uitnodigen</b> en vul het e-mailadres in.</li><li>Kies de rol <b>Editor</b> (Bewerker). Anders kan diegene niets zien of invullen.</li><li>Wie de app opent, kiest zelf wie hij of zij is. Daarna is dit jullie samen.</li></ol>
@@ -728,7 +728,7 @@ const KLUS={lijst:()=>boodschappen().some(b=>b.af)?'Afrekenen':'',afsluiten:()=>
 const WINKELS={ah:'Albert Heijn',jumbo:'Jumbo',lidl:'Lidl',aldi:'Aldi',plus:'Plus',dirk:'Dirk',dekamarkt:'DekaMarkt',vomar:'Vomar',hoogvliet:'Hoogvliet',spar:'Spar',coop:'Coop',poiesz:'Poiesz',boni:'Boni',boons:'Boon’s Markt',nettorama:'Nettorama',janlinders:'Jan Linders',picnic:'Picnic',ekoplaza:'Ekoplaza'};
 const wnaam=w=>WINKELS[w]||'',plat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const herkenwinkel=t=>{const w=' '+plat(t||'').replace(/[^a-z]+/g,' ')+' ';return Object.keys(WINKELS).find(k=>w.includes(' '+plat(WINKELS[k]).replace(/[^a-z]+/g,' ')+' ')||k==='ah'&&/^ ah /.test(w))||''};
-/* prijslijst van de supermarkten: public/prijzen.json, {op:'jjjj-mm-dd',w:{ah:[[naam,maat,centen],...]}}. Zonder dat bestand werkt alles met eigen prijzen. */
+/* prijslijst van de supermarkten: public/prijzen.json, {op:'jjjj-mm-dd',w:{ah:[[naam,maat,centen],...]}}. Gemaakt door prijzen.mjs. Zonder dat bestand werkt alles met eigen prijzen. */
 let prijzen=null,prijsbezig=false;
 async function laadprijzen(){
   if(prijzen||prijsbezig||location.protocol==='file:'&&!window.proefprijzen)return;prijsbezig=true;
@@ -738,22 +738,26 @@ async function laadprijzen(){
 }
 const prijsid=x=>'pr-'+merk([x.w||'',plat(x.wat),plat(x.maat||'')].join('|'));
 // prijs per kilo, liter of stuk, om te vergelijken
-function pereenheid(c,maat){
-  const m=/^(?:(\d+)\s*x\s*)?(?:ca\.?\s*)?(\d+(?:[.,]\d+)?)\s*(kg|kilo|gram|gr|g|liter|ltr|l|ml|cl|dl|stuks?|st)\b/i.exec((maat||'').trim());if(!m)return'';
-  const n=(+m[1]||1)*+m[2].replace(',','.'),e=m[3].toLowerCase(),[f,t]=/^(kg|kilo)$/.test(e)?[1,'kilo']:/^g/.test(e)?[.001,'kilo']:e==='ml'?[.001,'liter']:e==='cl'?[.01,'liter']:e==='dl'?[.1,'liter']:/^l/.test(e)?[1,'liter']:[1,'stuk'];
-  return n*f>0?`${eur(Math.round(c/(n*f)))} per ${t}`:'';
+function eenh(c,maat){
+  const m=/^(?:(\d+)\s*x\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g|liter|l|ml|cl|stuks?)\b/i.exec(maat||'');if(!m||!c)return null;
+  const [f,t]={kg:[1,'kilo'],g:[.001,'kilo'],liter:[1,'liter'],l:[1,'liter'],ml:[.001,'liter'],cl:[.01,'liter'],stuk:[1,'stuk'],stuks:[1,'stuk']}[m[3].toLowerCase()],n=(+m[1]||1)*+m[2].replace(',','.')*f;
+  return n>0?{c:Math.round(c/n),t}:null;
 }
-let res=[],lwinkel='';
+const pereenheid=(c,maat)=>{const e=eenh(c,maat);return e?`${eur(e.c)} per ${e.t}`:''};
+let res=[],lwinkel='',lsort='';
 function zoek(q){
   const w=plat(q).split(/\s+/).filter(Boolean);if(!w.length||w.join('').length<2)return[];
-  const raak=x=>(!lwinkel||x.w===lwinkel)&&w.every(k=>x.z.includes(k)),rang=x=>x.z.startsWith(' '+w[0])?0:x.z.includes(' '+w[0])?1:2,sort=(a,b)=>rang(a)-rang(b)||(a.c??1e9)-(b.c??1e9);
+  const raak=x=>(!lwinkel||x.w===lwinkel)&&w.every(k=>x.z.includes(k)),heel=w.map(k=>new RegExp('[^a-z0-9]'+k.replace(/[^a-z0-9]/g,'\\$&')+'([^a-z0-9]|$)')),
+    rang=x=>x.r??=heel.every(h=>h.test(x.z))?x.z.includes(' '+w.join(' '))?0:.5:w.every(k=>x.z.includes(' '+k))?1:2, // hele woorden eerst: melk voor melkchocolade
+    prijs=x=>{if(!lsort)return x.c||1e9;const e=eenh(x.c,x.maat);return e?e.c+(e.t==='stuk'?1e7:0):1e9},sort=(a,b)=>a.r-b.r||a.p-b.p;
   const eigen=inhuis('pr-').map(x=>({...x,z:' '+plat(x.wat+' '+(x.maat||'')),eigen:true})).filter(raak).sort((a,b)=>rang(a)-rang(b)||(b.n||0)-(a.n||0)).slice(0,8),al=new Set(eigen.map(prijsid));
-  return[...eigen,...(prijzen?.l||[]).filter(raak).sort(sort).slice(0,60).filter(x=>!al.has(prijsid(x)))].slice(0,40);
+  return[...eigen,...(prijzen?.l||[]).filter(raak).map(x=>{const y={...x};rang(y);y.p=prijs(y);return y}).sort(sort).slice(0,60).filter(x=>!al.has(prijsid(x)))].slice(0,40);
 }
 function zoekres(){
   const q=R==='lijst'?$('lwat').value.trim():'';res=zoek(q);
   $('lres').innerHTML=res.map((x,i)=>{const pe=x.c?pereenheid(x.c,x.maat):'';return`<button class="rij" data-zr="${i}"><span>${esc(x.wat)}<small>${[wnaam(x.w),x.maat,pe,x.eigen&&'eerder gekocht'].filter(Boolean).map(esc).join(', ')}</small></span><b>${x.c?eur(x.c):''}</b></button>`}).join('');
-  $('lres').hidden=!res.length;
+  const leeg=lwinkel&&q.length>1&&!res.length&&prijzen&&!prijzen.l.some(x=>x.w===lwinkel);if(leeg)$('lres').innerHTML=`<p class="zacht" style="padding:12px 0">Van ${esc(wnaam(lwinkel))} zijn geen prijzen bekend. Zet het product op de lijst en vul de prijs zelf in.</p>`;
+  $('lres').hidden=!res.length&&!leeg;
 }
 const bprijs=b=>b.c?b.c*(b.n||1):0,btot=a=>a.reduce((t,b)=>t+bprijs(b),0);
 const kaalb=({wat,n,w,c,maat})=>({wat,...(n>1?{n}:{}),...(w?{w}:{}),...(c?{c}:{}),...(maat?{maat}:{})});
@@ -771,13 +775,13 @@ function lijst(){
   ${open.map(l).join('')||`<p class="stil zacht">${af.length?'Je hebt alles.':'De lijst is leeg. Iedereen in huis kan er iets op zetten.'}</p>`}${af.length?`<p class="dag">In de kar<button class="link" data-lwa>Haal weg</button></p>${af.map(l).join('')}`:''}
   <div class="acties">${a.length?'<button class="licht" data-lbewaar>Bewaar deze lijst</button>':''}<button class="licht" data-ga="lijsten">Bewaarde lijsten</button></div>
   <button class="rij" data-ga="weken" style="margin-top:14px"><span>Uitgegeven deze week<small>Bekijk alle weken</small></span><b>${kort(wk.tot)}</b></button>
-  ${prijzen?.l.length?`<p class="zacht" style="font-size:14px;margin-top:14px">Prijzen van ${dt(prijzen.op,{day:'numeric',month:'long',year:'numeric'})}. In de winkel kan het anders zijn, bijvoorbeeld door een aanbieding.</p>`:''}</div>`;
+  ${prijzen?.l.length?`<p class="zacht" style="font-size:14px;margin-top:14px">Prijzen ${isdag(prijzen.op)?'van '+dt(prijzen.op,{day:'numeric',month:'long',year:'numeric'}):'zonder bekende datum'}, via Checkjebon.nl. In de winkel kan het anders zijn, vooral bij aanbiedingen en bij Lidl.</p>`:''}</div>`;
 }
 const lijstvink=id=>{const b=S.huis[id];if(!b)return;const{af,...n}=b;schrijf([['huis/'+id,af?n:{...n,af:true}]])};
 async function lijstweg(ids){const o=ids.map(i=>['huis/'+i,{...S.huis[i]}]);if(await schrijf(ids.map(i=>['huis/'+i,null])))toast(ids[0].startsWith('lb-')?'Lijst verwijderd':'Van de lijst gehaald',()=>schrijf(o))}
 $('lwat').oninput=zoekres;
 $('lwinkel').innerHTML='<option value="">Alle winkels</option>'+Object.entries(WINKELS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-$('lwinkel').onchange=()=>{lwinkel=$('lwinkel').value;zoekres()};
+$('lwinkel').onchange=()=>{lwinkel=$('lwinkel').value;zoekres()};$('lsort').onchange=()=>{lsort=$('lsort').value;zoekres()};
 $('fLijst').onsubmit=async e=>{e.preventDefault();const el=$('lwat'),in_=el.value;
   const nieuw=[...new Map(in_.split(/,\s+|;|\n/).map(w=>w.trim()).filter(Boolean).map(w=>[w.toLowerCase(),w])).entries()];if(!nieuw.length)return el.focus();
   el.value='';zoekres();el.focus();const a=boodschappen(),eigen=inhuis('pr-'),t=Date.now();let al=0;
