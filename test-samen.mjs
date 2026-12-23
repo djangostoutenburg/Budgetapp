@@ -13,7 +13,7 @@ async function open(uid){
     const db={collection:c=>q(c),doc:p=>({set:d=>schrijfDb(p,JSON.parse(JSON.stringify(d))),delete:()=>schrijfDb(p,null)})};
     const user={id:async()=>uid,can:async()=>true,profiles:async i=>Object.fromEntries(i.map(x=>[x,{name:'Account '+x}]))};
     window.claude={use:async n=>n==='db'?db:n==='user'?user:null}},[uid,{...D}]);
-  await p.goto(new URL('index.html',import.meta.url).href);pages.push(p);await p.waitForSelector('#keuze button');return p;
+  await p.goto(new URL('public/index.html',import.meta.url).href);pages.push(p);await p.waitForSelector('#keuze button');return p;
 }
 const dicht=(p,d)=>p.waitForSelector(d,{state:'hidden'}),has=(p,s,t)=>p.waitForFunction(([s,t])=>document.querySelector(s)?.innerText.replace(/\s+/g,' ').includes(t),[s,t]).catch(async()=>assert.fail(`${s} mist "${t}": ${await p.innerText(s)}`));
 const kies=(p,n,v)=>p.locator(`label:has([name=${n}][value="${v}"])`).click(),shot=(p,n)=>shots&&p.screenshot({path:`${shots}/${n}.png`});

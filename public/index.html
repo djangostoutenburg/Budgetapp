@@ -95,7 +95,7 @@ input,select{width:100%;height:52px;padding:0 16px;border:0;border-radius:18px;b
 .embleem>i{position:absolute;inset:25%;border-radius:50%;background:var(--c,var(--field));color:var(--a);display:grid;place-items:center;font-style:normal;font-size:60px;font-weight:700;letter-spacing:-.04em;transition:background .3s,color .3s}.embleem>i.naam{color:#0a0b0e}.embleem>i svg{width:50px;height:50px;stroke-width:1.5}
 .groet{text-align:center}.groet h1{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-.05em;line-height:1.05;overflow-wrap:anywhere}.groet p{color:var(--soft);font-size:17px;margin-top:10px;text-wrap:balance}
 #keuze{min-height:120px;display:grid;align-content:end;gap:12px}#keuze form{padding:0;gap:14px}#keuze input:not([type=radio]){height:58px;border-radius:29px;text-align:center;font-size:18px;font-weight:600}
-#keuze .vol{min-height:60px;border-radius:30px;font-size:17px;width:100%}#keuze .licht{width:100%;background:var(--field)}#keuze .verf{display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;gap:0}#keuze .verf .pick{scale:.74;margin-inline:-6px}#keuze .verf .pick input:checked+span{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--ink)}
+#keuze .vol{min-height:60px;border-radius:30px;font-size:17px;width:100%}#keuze .licht{width:100%;background:var(--field)}#keuze .link{min-height:44px;justify-self:center}#keuze .goed{color:var(--a)}#keuze .verf{display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;gap:0}#keuze .verf .pick{scale:.74;margin-inline:-6px}#keuze .verf .pick input:checked+span{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--ink)}
 .wieben{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 20px;margin-bottom:10px}.wieben button{display:grid;justify-items:center;gap:9px;width:88px;font-weight:600;text-align:center;overflow-wrap:anywhere}.wieben .pop{width:78px;height:78px;font-size:31px;transition:scale .3s var(--veer),box-shadow .3s}.wieben button:hover .pop{scale:1.06;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--c)}
 @media(max-height:690px){#inlog{padding-top:26px;gap:16px}.embleem{width:150px!important}.embleem>i{font-size:38px}.embleem>i svg{width:34px;height:34px}}
 @media(min-width:900px){#inlog{align-content:center;gap:34px}}
@@ -157,9 +157,9 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
     <div class="zoek" id="zoek"><input id="q" type="search" placeholder="Zoek" aria-label="Zoek in het boekje"><select id="filter" aria-label="Categorie"></select></div>
   </div><div id="inhoud"></div>
     <div class="in" id="delen" hidden><div class="kaart"><h3>Iemand uitnodigen</h3>
-      <ol><li>Tik op <b>Uitnodigen</b> en vul het e-mailadres in.</li><li>Kies de rol <b>Editor</b> (Bewerker). Anders kan diegene niets zien of invullen.</li><li>Wie de app opent, kiest zelf wie hij of zij is. Daarna is dit jullie samen.</li></ol>
+      <ol id="uitleg"><li>Tik op <b>Uitnodigen</b> en vul het e-mailadres in.</li><li>Kies de rol <b>Editor</b> (Bewerker). Anders kan diegene niets zien of invullen.</li><li>Wie de app opent, kiest zelf wie hij of zij is. Daarna is dit jullie samen.</li></ol>
       <div class="acties"><claude-share hidden><button class="vol">Uitnodigen</button></claude-share><button class="licht" id="kopieer">Kopieer uitnodiging</button></div>
-      <p class="zacht" style="font-size:14px;margin-top:12px">Iedereen heeft een Claude-account nodig. Een bewerker kan alles aanpassen, ook de app zelf. Nodig alleen mensen uit die je vertrouwt.</p></div></div>
+      <p class="zacht" id="uitleg2" style="font-size:14px;margin-top:12px">Iedereen heeft een Claude-account nodig. Een bewerker kan alles aanpassen, ook de app zelf. Nodig alleen mensen uit die je vertrouwt.</p></div></div>
   </section>
 </div>
 <button id="plus" hidden></button>
@@ -350,7 +350,7 @@ async function haalNamen(){
 }
 async function schrijf(taken){ // [pad, gegevens|null]; achter elkaar, zodat een fout niets half wist
   try{for(const[p,d]of taken)await(d?store.set(p,d):store.del(p));return true}
-  catch(e){toast(e?.code==='quota_exceeded'?'Het boekje is vol. Er kan niets meer bij.':e?.code==='invalid_argument'?'Je mag hier niet schrijven. Vraag de eigenaar om je Bewerker te maken.':'Opslaan lukte niet. Probeer het nog eens.');return false}
+  catch(e){toast(e?.code==='quota_exceeded'?'Het boekje is vol. Er kan niets meer bij.':e?.code==='permission-denied'?'Je hebt geen toegang meer tot dit huishouden.':e?.code==='invalid_argument'?'Je mag hier niet schrijven. Vraag de eigenaar om je Bewerker te maken.':'Opslaan lukte niet. Probeer het nog eens.');return false}
 }
 let tt;function toast(t,undo){const el=$('toast');el.hidden=false;el.firstChild.textContent=t;const b=el.lastChild;b.hidden=!undo;b.onclick=()=>{el.hidden=true;undo?.()};clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,7000)}
 
@@ -702,8 +702,8 @@ $('fInleg').onsubmit=e=>{e.preventDefault();const c=centen($('ibedrag').value),d
 $('inlegweg').onclick=async()=>{const id=inlegId,oud={...S.inleg[id]};if(await schrijf([['inleg/'+id,null]])){$('dInleg').close();toast('Verwijderd',()=>schrijf([['inleg/'+id,oud]]))}};
 
 /* ---- openingsscherm: laden, kiezen wie je bent, begroeten ---- */
-// Wie er binnen mag, regelt Claude. Hier koppelt een account zich alleen aan een persoon.
-let fase='',nieuw=false,binnen=false;
+// Wie er binnen mag, regelt Claude of Firebase. Hier koppelt een account zich alleen aan een persoon.
+let fase='',nieuw=false,binnen=false,poort=false;
 const UIT='huishoudboekje-uit',uit=v=>{try{if(v===undefined)return localStorage.getItem(UIT)==='1';v?localStorage.setItem(UIT,'1'):localStorage.removeItem(UIT)}catch{return false}};
 $('bogen').innerHTML=KLEUR.map((c,i)=>{const p=h=>{const w=h*Math.PI/180;return(125+112*Math.cos(w)).toFixed(1)+' '+(125+112*Math.sin(w)).toFixed(1)};return`<path style="--i:${i};stroke:${c}" d="M${p(i*45+6)}A112 112 0 0 1 ${p(i*45+36)}" pathLength="100" stroke-dasharray="100 100"/>`}).join('');
 function hart(naam,kleur){const h=$('hart'),n=(naam||'').trim();h.className=n?'naam':'';h.style.setProperty('--c',n?kl(kleur):'');h.innerHTML=n?esc([...n][0].toUpperCase()):svg('huis')}
@@ -711,7 +711,7 @@ hart();
 const open0=o=>{$('app').inert=$('plus').inert=o};open0(true);
 function sluit(){binnen=true;open0(false);const el=$('inlog');el.classList.add('weg');setTimeout(()=>{if(binnen)el.hidden=true},stilte.matches?0:460)}
 function inloggen(ok){
-  if(binnen)return;if(ok&&!me)return sluit();
+  if(binnen||poort)return;if(ok&&!me)return sluit();
   const ikzelf=ok&&ik(),vrij=ok?leden().filter(l=>!l.uid):[],huis=S.huis.info?.naam;
   if(ok&&!vrij.length)nieuw=!ikzelf;
   const f=blok?'blok':!ok?'laden':ikzelf?(uit()?'verder':'hoi'):nieuw?'nieuw'+!!huis:'kies'+JSON.stringify(vrij)+huis;if(f===fase)return;
@@ -734,7 +734,55 @@ function inloggen(ok){
     $('keuze').querySelector('.wieben').onclick=async e=>{const id=e.target.closest('[data-benik]')?.dataset.benik,l=S.leden[id];if(!l||l.uid)return;hart(l.naam,l.kleur);if(await schrijf([['leden/'+id,{...l,uid:me}]]))uit(false)};
   }
 }
-$('uitlog').onclick=()=>{uit(true);$('dLid').close();binnen=false;fase='';$('inlog').hidden=false;$('inlog').offsetWidth;$('inlog').classList.remove('weg');open0(true);ga('');render()};
+$('uitlog').onclick=async()=>{if(fb){if(!navigator.onLine)return toast('Je bent offline. Log uit zodra je weer internet hebt.');await fb.logUit();location.replace('/');return}uit(true);$('dLid').close();binnen=false;fase='';$('inlog').hidden=false;$('inlog').offsetWidth;$('inlog').classList.remove('weg');open0(true);ga('');render()};
+
+/* ---- inloggen op het eigen webadres (Firebase) ---- */
+let fb=null,hid=null,maker=false,mee=null;
+const FOUT={'auth/wrong-password':'Dit e-mailadres of wachtwoord klopt niet.','auth/user-not-found':'Dit e-mailadres of wachtwoord klopt niet.','auth/invalid-credential':'Dit e-mailadres of wachtwoord klopt niet.','auth/email-already-in-use':'Dit e-mailadres heeft al een account. Log daarmee in.','auth/invalid-email':'Dit e-mailadres klopt niet.','auth/weak-password':'Kies een langer wachtwoord.','auth/too-many-requests':'Te vaak geprobeerd. Wacht een paar minuten.','auth/network-request-failed':'Geen verbinding. Controleer je internet.','auth/user-disabled':'Dit account is geblokkeerd.','permission-denied':'Deze uitnodiging werkt niet meer. Vraag om een nieuwe link.','unavailable':'Geen verbinding. Controleer je internet.'};
+const link_=t=>t.match(/mee-([A-Za-z0-9]+)-([A-Za-z0-9]+)/)?.slice(1)||null;
+const onthoud=v=>{mee=v;try{v?sessionStorage.setItem('mee',v.join('-')):sessionStorage.removeItem('mee')}catch{}};
+function deur(titel,tekst,html){poort=true;fase='';$('inlog').classList.remove('laadt');hart();$('gtitel').textContent=titel;$('gtekst').textContent=tekst;$('keuze').innerHTML=html}
+// voert iets uit en toont een fout onder de knoppen; geeft het resultaat of undefined
+async function probeer(f){const k=$('keuze'),b=[...k.querySelectorAll('button')],e=$('eDeur');b.forEach(x=>x.disabled=true);e.textContent='';e.classList.remove('goed');
+  try{return await f()}catch(x){e.textContent=FOUT[x?.code]||'Dit lukte niet. Probeer het nog eens.'}finally{b.forEach(x=>x.disabled=false)}}
+const account=(nieuwe=true)=>new Promise(klaar_=>{
+  const toon_=(maak,mail='')=>{
+    deur(maak?'Maak je account':'Welkom terug',mee?'Je bent uitgenodigd voor een huishouden.':'Samen grip op jullie geld en de klussen in huis.',`<form id="fDeur" novalidate><input id="mail" type="email" autocomplete="email" inputmode="email" placeholder="E-mailadres" aria-label="E-mailadres"><input id="ww" type="password" autocomplete="${maak?'new':'current'}-password" placeholder="${maak?'Kies een wachtwoord (8 tekens of meer)':'Wachtwoord'}" aria-label="Wachtwoord"><p class="err groet" id="eDeur" role="alert"></p><button class="vol">${maak?'Maak account':'Log in'}</button><button type="button" class="licht" id="wissel">${maak?'Ik heb al een account':'Nieuw account maken'}</button>${maak?'':'<button type="button" class="link" id="vergeet">Wachtwoord vergeten?</button>'}</form>`);
+    $('mail').value=mail;$('wissel').onclick=()=>toon_(!maak,$('mail').value);
+    const adres=()=>{const m=$('mail').value.trim();if(/^\S+@\S+\.\S+$/.test(m))return m;$('eDeur').textContent='Vul je e-mailadres in.';$('mail').focus()};
+    if(!maak)$('vergeet').onclick=async()=>{const m=adres();if(m&&await probeer(async()=>{try{await fb.vergeten(m)}catch(e){if(e.code!=='auth/user-not-found')throw e}return true})){$('eDeur').classList.add('goed');$('eDeur').textContent='Als dit adres een account heeft, krijg je een mail. Kijk ook bij ongewenste mail.'}};
+    $('fDeur').onsubmit=async e=>{e.preventDefault();const m=adres(),w=$('ww').value;if(!m)return;
+      if(w.length<(maak?8:1)){$('eDeur').textContent=maak?'Kies een wachtwoord van 8 tekens of meer.':'Vul je wachtwoord in.';$('ww').focus();return}
+      const c=await probeer(()=>maak?fb.maakAccount(m,w):fb.logIn(m,w));if(c)klaar_(c.user)};
+  };toon_(nieuwe);
+});
+const uitknop='<button type="button" class="link" id="anders">Met een ander account inloggen</button>',uitlogger=()=>$('anders').onclick=async()=>{await fb.logUit();location.replace('/')};
+const kiesHuis=()=>new Promise(klaar_=>{
+  deur('Jullie huishouden','Begin een nieuw huishouden, of doe mee met iemand die je heeft uitgenodigd.',`<form id="fDeur" novalidate><button type="button" class="vol" id="begin">Begin een huishouden</button><input id="plak" autocomplete="off" placeholder="Of plak je uitnodiging hier" aria-label="Uitnodiging"><p class="err groet" id="eDeur" role="alert"></p><button class="licht">Doe mee</button>${uitknop}</form>`);uitlogger();
+  $('begin').onclick=async()=>{const h=await probeer(fb.nieuwHuis);if(h)klaar_(h)};
+  $('fDeur').onsubmit=async e=>{e.preventDefault();const l=link_($('plak').value);if(!l){$('eDeur').textContent='Dit is geen uitnodiging. Plak de hele link.';return}const h=await probeer(()=>fb.doeMee(...l));if(h)klaar_(h)};
+});
+const overstap=h=>new Promise(klaar_=>{
+  deur('Overstappen?','Je zit al in een huishouden. Doe je mee met de uitnodiging, dan zie je voortaan dat huishouden in plaats van je eigen boekje.',`<button class="vol" id="over">Doe mee</button><button class="licht" id="blijf">Blijf in mijn huishouden</button><p class="err groet" id="eDeur" role="alert"></p>`);
+  $('blijf').onclick=()=>klaar_(h);$('over').onclick=async()=>{const n=await probeer(()=>fb.doeMee(...mee));if(n)klaar_(n)};
+});
+async function viaFirebase(){
+  try{mee=link_(location.hash)||link_('mee-'+(sessionStorage.getItem('mee')||''))}catch{mee=link_(location.hash)}
+  if(link_(location.hash)){onthoud(mee);history.replaceState(null,'','/');R=''}
+  addEventListener('hashchange',e=>{const l=link_(new URL(e.newURL).hash);if(l){onthoud(l);history.replaceState(null,'','/');location.reload()}});
+  fb=await import('./firebase.js');
+  let bekend;try{bekend=localStorage.getItem('huishoudboekje-bekend')}catch{}
+  const u=await fb.gebruiker()||await account(!bekend);me=u.uid;try{localStorage.setItem('huishoudboekje-bekend','1')}catch{}
+  poort=false;fase='';$('keuze').innerHTML='';render();
+  let h=await fb.mijnHuis();
+  if(mee&&h&&mee[0]!==h)h=await overstap(h);
+  else if(mee&&!h)try{h=await fb.doeMee(...mee)}catch(e){if(e.code!=='permission-denied')throw e;toast(FOUT[e.code])}
+  onthoud(null);hid=h||await kiesHuis();maker=await fb.isMaker(hid);
+  $('uitleg').innerHTML='<li>Tik op <b>Stuur uitnodiging</b> en deel de link.</li><li>Wie de link opent, maakt een account met e-mail en wachtwoord.</li><li>Daarna kiest diegene wie hij of zij is en doet mee.</li>';
+  $('uitleg2').textContent='De link werkt een week. Iedereen met de link kan alles in dit boekje zien en aanpassen, dus stuur hem alleen naar mensen die je vertrouwt.';
+  $('kopieer').textContent='Stuur uitnodiging';$('kopieer').className='vol';$('uitlog').textContent='Uitloggen';
+  poort=false;fase='';$('keuze').innerHTML='';store=gedeeld(fb.database(hid));render();
+}
 
 /* ---- taak, persoon en huishouden bewerken ---- */
 let taakId=null,lidId=null;
@@ -753,7 +801,7 @@ $('fTaak').onsubmit=e=>{e.preventDefault();const titel=$('ttitel').value.trim(),
   bewaar($('fTaak'),'eTaak',[['taken/'+(taakId||nid()),n]],()=>toast(o?'Aangepast':n.wie?'Taak voor '+S.leden[n.wie].naam:'Taak toegevoegd'))};
 $('taakweg').onclick=async()=>{const id=taakId,o={...S.taken[id]};if(await schrijf([['taken/'+id,null]])){$('dTaak').close();toast('Verwijderd',()=>schrijf([['taken/'+id,o]]))}};
 function openLid(id){
-  const l=S.leden[id];lidId=l?id:null;$('lidkop').textContent=l?l.naam:'Persoon toevoegen';$('lnaam').value=l?.naam||'';$('eLid').textContent='';$('lidweg').hidden=!l||l.uid===me;$('uitlog').hidden=!l||!me||l.uid!==me;
+  const l=S.leden[id];lidId=l?id:null;$('lidkop').textContent=l?l.naam:'Persoon toevoegen';$('lnaam').value=l?.naam||'';$('eLid').textContent='';$('lidweg').hidden=!l||l.uid===me||!!(fb&&l.uid&&!maker);$('uitlog').hidden=!l||!me||l.uid!==me;
   $('ikke').checked=!!l?.uid&&l.uid===me;$('lik').hidden=!me||!!(l?.uid&&l.uid!==me)||!l&&!!ik();
   $('lkleuren').innerHTML=verf('lkleur',l?l.kleur:leden().length*3%8);toon('dLid',[id]);if(!l)$('lnaam').focus();
 }
@@ -764,11 +812,16 @@ $('fLid').onsubmit=e=>{e.preventDefault();const naam=$('lnaam').value.trim(),id=
   const {uid,...rest}=o||{t:Date.now()},n={...rest,naam,kleur:+radio('lkleur')},zelf=$('ikke').checked&&me;if(zelf)n.uid=me;else if(uid&&uid!==me)n.uid=uid;
   bewaar($('fLid'),'eLid',[['leden/'+id,n],...(zelf?koppel(id):[])],()=>{if($('dTaak').open){const w=Object.fromEntries(velden('dTaak').filter(e=>e.id).map(e=>[e.id,e.type==='checkbox'?e.checked:e.value])),per=radio('tper'),tid=taakId;$('dTaak').close();openTaak(tid||undefined,id);
     $('ttitel').value=w.ttitel;$('tdatum').value=w.tdatum;$('tbeurt').checked=w.tbeurt;radio('tper',per);radio('twie',id);beurtvorm()}})};
-$('lidweg').onclick=async()=>{const id=lidId,o={...S.leden[id]};if(await schrijf([['leden/'+id,null]])){$('dLid').close();toast(o.naam+' is uit het huishouden',()=>schrijf([['leden/'+id,o]]))}};
+$('lidweg').onclick=async()=>{const id=lidId,o={...S.leden[id]};if(fb&&o.uid){try{await fb.haalWeg(hid,o.uid)}catch{return toast('Dit lukte niet. Probeer het nog eens.')}delete o.uid}if(await schrijf([['leden/'+id,null]])){$('dLid').close();toast(o.naam+' is uit het huishouden',()=>schrijf([['leden/'+id,o]]))}};
 function openHuis(){$('hnaam').value=S.huis.info?.naam||'';$('eHuis').textContent='';toon('dHuis',[]);$('hnaam').focus()}
 $('fHuis').onsubmit=e=>{e.preventDefault();const naam=$('hnaam').value.trim();if(!naam){$('eHuis').textContent='Vul een naam in.';return}bewaar($('fHuis'),'eHuis',[['huis/info',{...S.huis.info,naam}]])};
 const LINK='https://claude.ai/artifact/GmuoM81k88155FbM1EoyF5';
-$('kopieer').onclick=async()=>{const h=S.huis.info?.naam;try{await navigator.clipboard.writeText(`Doe je mee met ${h?'het huishoudboekje van '+h:'ons huishoudboekje'}? Budget en taken in huis op één plek: ${LINK}`);toast('Uitnodiging gekopieerd. Stuur hem door via WhatsApp of mail.')}catch{toast('Kopiëren mag hier niet. De link is '+LINK)}};
+$('kopieer').onclick=async()=>{const h=S.huis.info?.naam;
+  if(fb){let l;try{l=await fb.uitnodiging(hid)}catch{return toast('Dit lukte niet. Controleer je internet.')}
+    const text=`Doe je mee met ${h?'het huishoudboekje van '+h:'ons huishoudboekje'}? Budget en taken in huis op één plek: ${l}`;
+    try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)return await navigator.share({text})}catch(e){if(e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(text);toast('Uitnodiging gekopieerd. Stuur hem door via WhatsApp of mail.')}catch{toast('De link is '+l)}return}
+  try{await navigator.clipboard.writeText(`Doe je mee met ${h?'het huishoudboekje van '+h:'ons huishoudboekje'}? Budget en taken in huis op één plek: ${LINK}`);toast('Uitnodiging gekopieerd. Stuur hem door via WhatsApp of mail.')}catch{toast('Kopiëren mag hier niet. De link is '+LINK)}};
 
 /* ---- bediening ---- */
 function route(){const r=location.hash.slice(1);if(r===R)return;const oud=R;R=r;
@@ -843,7 +896,9 @@ function herstel(){
 const _render=render;render=function(){_render();herstel()};
 async function start(d){
   if(d?.M){M=d.M;dag=d.dag;terug=d}R=location.hash.slice(1);render();
-  if(!window.claude?.use){store=lokaal();me='lokaal';fout='Dit boekje staat alleen in deze browser. Open het in Claude om het te delen.'}
+  if(!window.claude?.use&&location.protocol!=='file:'){
+    try{await viaFirebase()}catch(e){console.error(e);poort=false;blok='Er is geen verbinding. Controleer je internet en open de app opnieuw.';return render()}
+  }else if(!window.claude?.use){store=lokaal();me='lokaal';fout='Dit boekje staat alleen in deze browser. Open het in Claude om het te delen.'}
   else{
     const t=setTimeout(()=>note('Verbinden duurt langer dan normaal…'),10000);
     const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);clearTimeout(t);note('');

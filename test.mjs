@@ -7,7 +7,7 @@ const b=await chromium.launch(), c=await b.newContext({viewport:{width:390,heigh
 const errs=[];p.on('pageerror',e=>{errs.push(e.message);console.log(e.stack)});
 if(!shots)await p.route('https://fonts.g*/**',r=>r.abort());
 await p.clock.setFixedTime(new Date(2026,11,23,12));
-await p.goto(new URL('index.html',import.meta.url).href);
+await p.goto(new URL('public/index.html',import.meta.url).href);
 const shot=n=>shots&&p.screenshot({path:`${shots}/${n}.png`});
 const has=async(s,t)=>assert.ok((await p.innerText(s)).replace(/\s+/g,' ').includes(t),`${s} mist "${t}":\n${await p.innerText(s)}`);
 const wide=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'zijwaarts scrollen');
@@ -77,7 +77,7 @@ await p.reload();await ga('boekje');for(const [m,n] of [['2026-10',0],['2026-11'
 await maandUit('2027-02','Krant');await has('#inhoud','28 februari');await maandUit('2026-12','');await ga('');
 await p.setViewportSize({width:1280,height:860});await wide();await shot('breed');await ga('vast');await shot('breed3');await ga('');await p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await p.locator('.strook',{hasText:'Uit eten'}).click();await shot('breed2');
 { // overgangen aan: kaart open en weer dicht
-  const g=await c.newPage();g.on('pageerror',e=>errs.push(e.message));await g.route('https://fonts.g*/**',r=>r.abort());await g.goto(new URL('index.html',import.meta.url).href);
+  const g=await c.newPage();g.on('pageerror',e=>errs.push(e.message));await g.route('https://fonts.g*/**',r=>r.abort());await g.goto(new URL('public/index.html',import.meta.url).href);
   await g.waitForSelector('#gtitel:has-text("Hoi Sam")');if(shots)await g.screenshot({path:shots+'/hoi.png'});await g.waitForSelector('#inlog',{state:'hidden'});
   await g.locator('.strook',{hasText:'Uit eten'}).click();await g.waitForSelector('#scherm h2:has-text("Uit eten")');await g.waitForTimeout(600);await g.click('.terug');await g.waitForSelector('#scherm',{state:'hidden'});
   await g.waitForTimeout(600);await g.click('#plus');await g.waitForSelector('#dPost[open]');await g.waitForTimeout(500);await g.click('#dPost [data-dicht]');await g.waitForSelector('#dPost',{state:'hidden'});await g.close();
@@ -92,7 +92,7 @@ const mock=mag=>{
 };
 for(const mag of [true,false]){
   const g=await c.newPage();g.on('pageerror',e=>errs.push(e.message));await g.route('https://fonts.g*/**',r=>r.abort());
-  await g.addInitScript(mock,mag);await g.goto(new URL('index.html',import.meta.url).href);
+  await g.addInitScript(mock,mag);await g.goto(new URL('public/index.html',import.meta.url).href);
   if(!mag){await g.waitForSelector('text=Je bent nog geen bewerker');assert.ok(!await g.isVisible('#plus'));continue}
   await g.fill('#inaam','Sam');await g.click('#fIn .vol');await g.waitForSelector('#inlog',{state:'hidden'});await cat(g,'uit','Boodschappen','400');await g.waitForSelector('.strook:has-text("Boodschappen")');
   const nu=await g.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'});
@@ -104,7 +104,7 @@ for(const mag of [true,false]){
 }
 { // naar beneden trekken: laadrondje, zwart, en verse gegevens
   const k=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'nl-NL'}),g=await k.newPage();g.on('pageerror',e=>errs.push(e.message));
-  await g.route('https://fonts.g*/**',r=>r.abort());await g.addInitScript(mock,true);await g.goto(new URL('index.html',import.meta.url).href);await g.fill('#inaam','Sam');await g.click('#fIn .vol');await g.waitForSelector('#inlog',{state:'hidden'});await g.waitForSelector('.leeg');
+  await g.route('https://fonts.g*/**',r=>r.abort());await g.addInitScript(mock,true);await g.goto(new URL('public/index.html',import.meta.url).href);await g.fill('#inaam','Sam');await g.click('#fIn .vol');await g.waitForSelector('#inlog',{state:'hidden'});await g.waitForSelector('.leeg');
   const nu=await g.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')});
   await g.evaluate(m=>{D['potjes/stil']={naam:'Stil erbij',kleur:1,van:m,t:1}},nu); // zonder melding: alleen verversen vindt dit
   const cdp=await k.newCDPSession(g),tik=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:195,y}]});

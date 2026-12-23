@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function ingelogd() { return request.auth != null; }
+    function huis(h) { return /databases/$(db)/documents/huizen/$(h); }
+    function lid(h) { return ingelogd() && exists(/databases/$(db)/documents/huizen/$(h)/toegang/$(request.auth.uid)); }
+
+    // Bij welk huishouden hoor ik
+    match /gebruikers/{uid} {
+      allow read, write: if ingelogd() && request.auth.uid == uid;
+    }
+
+    match /huizen/{h} {
+      allow get: if lid(h);
+      allow create: if ingelogd() && request.resource.data.keys().hasOnly(['maker'])
+        && request.resource.data.maker == request.auth.uid;
+      // Alleen de uitnodigingscode mag veranderen, en die is hooguit een week geldig
+      allow update: if lid(h)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['code', 'tot'])
+        && request.resource.data.code is string && request.resource.data.code.size() >= 20
+        && request.resource.data.tot is timestamp && request.resource.data.tot < request.time + duration.value(8, 'd');
+
+      // Wie erbij mag: de maker, of iemand met een geldige code
+      match /toegang/{uid} {
+        allow get: if ingelogd() && request.auth.uid == uid;
+        allow create: if ingelogd() && request.auth.uid == uid && (
+          (request.resource.data.keys().hasOnly([]) && getAfter(huis(h)).data.maker == uid) ||
+          (request.resource.data.keys().hasOnly(['code'])
+            && request.resource.data.code == get(huis(h)).data.code
+            && get(huis(h)).data.tot > request.time));
+        allow delete: if lid(h) && get(huis(h)).data.maker == request.auth.uid && uid != request.auth.uid;
+      }
+
+      match /{soort}/{id} {
+        allow read, write: if soort in ['potjes', 'budgets', 'vast', 'doelen', 'inleg', 'leden', 'taken', 'huis', 'posten'] && lid(h);
+      }
+    }
+  }
+}
