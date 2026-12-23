@@ -36,8 +36,8 @@ function inhoud(o,m){ // hoeveel zit erin, in de eenheid van het ingrediënt
   return+(o.e==='st'?t==='st'?n*(o.s||1):o.g?n/o.g:0:t==='st'?o.g?n*o.g:0:n).toFixed(2);
 }
 const {ing}=JSON.parse(readFileSync(new URL('public/recepten.json',import.meta.url),'utf8')),K=Object.fromEntries(Object.entries(w).map(([k,a])=>[k,a.map(x=>kern(x[0]))])),hoort={};
-for(const [id,o] of Object.entries(ing)){const z=new RegExp('^('+o.z+')$'),x=o.x&&new RegExp(o.x,'i');hoort[id]={};
-  for(const k in w){const a=[];w[k].forEach((p,n)=>{if(!z.test(K[k][n])||x&&x.test(p[0]))return;const v=inhoud(o,p[1]);if(v)a.push(/\blos\b/i.test(p[0])&&p[1]==='1 kg'?[n,v,1]:[n,v])});if(a.length)hoort[id][k]=a}
+for(const [id,o] of Object.entries(ing)){const z=new RegExp('^('+o.z+')$'),x=o.x&&new RegExp(o.x,'i'),moet=o.m&&new RegExp(o.m,'i');hoort[id]={};
+  for(const k in w){const a=[];w[k].forEach((p,n)=>{if(!z.test(K[k][n])||x&&x.test(p[0])||moet&&!moet.test(p[0]))return;const v=inhoud(o,p[1]);if(v)a.push(/\blos\b/i.test(p[0])&&p[1]==='1 kg'?[n,v,1]:[n,v])});if(a.length)hoort[id][k]=a}
   // een prijs die per gram of stuk veel hoger ligt dan elders is een luxe soort of een fout in de bron
   const per=(k,x)=>w[k][x[0]][2]/x[1],laag=Object.keys(hoort[id]).map(k=>Math.min(...hoort[id][k].map(x=>per(k,x)))).sort((a,b)=>a-b),grens=5*laag[Math.floor(laag.length/2)];
   for(const k in hoort[id]){hoort[id][k]=hoort[id][k].filter(x=>per(k,x)<=grens);if(!hoort[id][k].length)delete hoort[id][k]}}

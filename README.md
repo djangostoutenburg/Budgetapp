@@ -15,3 +15,7 @@ Bedragen worden opgeslagen in hele centen. Tests: `node test.mjs`, `node test-sa
 `node prijzen.mjs` haalt de nieuwste supermarktprijzen op (bron: [Checkjebon](https://github.com/supermarkt/checkjebon), MIT-licentie) en maakt `public/prijzen.json`; dat bestand staat niet in git. De recepten en ingrediënten staan in `public/recepten.json` (hoeveelheden voor 4 personen); `prijzen.mjs` zoekt bij elk ingrediënt de passende producten, dus draai het opnieuw als je ingrediënten wijzigt. Daarna: `firebase deploy --only firestore:rules,hosting` zet de regels en de app live op https://budgetten-app.web.app. In de Firebase-console moet inloggen met e-mail en wachtwoord aanstaan.
 
 Test met de emulators: `firebase emulators:exec --project demo-budget 'node test-firebase.mjs'`. Zonder toegang tot gstatic.com wijst `FIREBASE_SDK` naar de map van het npm-pakket `firebase`.
+
+### Recepten toevoegen
+
+`node recepten.mjs` controleert het receptenboek en zegt tot welke dag er nieuwe recepten klaarstaan. `node recepten.mjs nieuw.txt` voegt recepten toe; bovenin `recepten.mjs` staat hoe zo'n bestand eruitziet. Elke dag verschijnen er 2, aansluitend op de laatste dag die al klaarstaat (veld `d`). Op het eigen webadres haalt de app het nieuwste boek uit deze repository, dus daarvoor hoeft de app niet opnieuw geplaatst te worden. Alleen ingrediënten gebruiken die al in het boek staan: anders kloppen de prijzen niet meer.
