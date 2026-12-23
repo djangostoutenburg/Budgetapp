@@ -174,6 +174,7 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
   <div class="lab">Categorie<div class="chips" id="chips"></div></div>
   <label id="lbereik">Deze wijziging geldt<select id="bereik"><option value="">vanaf deze datum</option><option value="een">alleen deze keer</option></select></label>
   <div class="lab" id="lper">Hoe vaak<div class="vier" id="pers"></div><p class="zacht" id="omreken" style="font-weight:400"></p></div>
+  <label id="ldag">Op welke dag krijg je het?<select id="dagin"></select></label>
   <div class="duo"><label><span id="ldatum">Datum</span><input type="date" id="datum"></label><label id="leind">Tot en met (mag leeg)<input type="date" id="eind"></label></div>
   <p class="err" id="ePost" role="alert"></p>
   <div class="acties" style="margin:0"><button class="vol" style="flex:1">Opslaan</button><button type="button" class="licht" data-dicht>Sluit</button></div>
@@ -185,6 +186,7 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
   <label>Naam van de categorie<input id="pnaam" maxlength="30" autocomplete="off"></label>
   <label class="mid"><span id="pblabel"></span><input class="bedrag" id="pbudget" inputmode="decimal" autocomplete="off" placeholder="0,00"></label></div>
   <div class="lab">Dat bedrag is per<div class="vier" style="grid-template-columns:repeat(5,1fr)" id="ppers"></div></div>
+  <label id="lpdag">Op welke dag krijg je het?<select id="pdag"></select><span class="zacht" style="font-weight:400" id="pdagtip"></span></label>
   <label id="lgeldt">En geldt<select id="geldt"><option value="">vanaf deze maand</option><option value="x">alleen deze maand</option></select></label>
   <div class="lab">Kleur<div class="chips tek verf" id="kleuren"></div></div>
   <div class="lab">Teken<div class="chips tek" id="iconen"></div></div>
@@ -406,7 +408,8 @@ const ring=(deel,kleur,boven,c,zin,k='')=>{const x=Math.max(0,Math.min(100,deel*
 function strook(p){
   const inn=catsoort(p)==='in',r=p.b-p.op;
   const w=inn?(p.b?Math.min(100,p.op/p.b*100):p.op?100:0):p.b?Math.min(100,p.op/p.b*100):0;
-  const t=inn?[kort(p.op),p.b?'van '+kort(p.b):'binnen']:!p.b?[kort(p.op),'uitgegeven']:r<0?[kort(-r),'te veel']:[kort(r),'over van '+kort(p.b)];
+  const komt=inn&&M===nu()&&posten(M).filter(x=>x.pot===p.id&&x.datum>today()).pop();
+  const t=inn?[kort(p.op),komt?'komt '+wanneer(komt.datum):p.b?'van '+kort(p.b):'binnen']:!p.b?[kort(p.op),'uitgegeven']:r<0?[kort(-r),'te veel']:[kort(r),'over van '+kort(p.b)];
   return regel('cat-'+p.id,p,w,t,!inn&&p.b&&r<0);
 }
 const groep=(a,f)=>{let d='',h='';for(const p of a){if(p.datum!==d){d=p.datum;const u=som(a.filter(x=>x.datum===d),'uit');h+=`<p class="dag">${dt(d,{weekday:'long',day:'numeric',month:'long'})}<span>${u?eur(u):''}</span></p>`}h+=f(p)}return h};
@@ -594,6 +597,23 @@ async function bewaar(form,err,taken,na){
   if(ok){form.closest('dialog').close();na?.()}else $(err).textContent='Niet opgeslagen. Je invoer staat er nog.';
 }
 
+/* ---- vaste dag, zoals de dag waarop je salaris komt ---- */
+const DAGEN=[...Array(31)].map((_,i)=>`<option value="${i+1}">${i<30?'De '+(i+1)+'e':'De laatste dag van de maand'}</option>`).join('');
+$('dagin').innerHTML=DAGEN;$('pdag').innerHTML='<option value="">Geen vaste dag</option>'+DAGEN;
+const opdag=(m,d)=>m+'-'+pad(Math.min(d,last(m)));
+// de maandelijkse posten van een categorie die in of na maand m nog komen
+const maandelijks=(pot,m)=>vals(S.vast).map(v=>({...norm(v),id:v.id})).filter(v=>v.pot===pot&&v.per==='maand'&&(!v.eind||v.eind>=m+'-01'));
+function dagtaken(pot,m,c,oudc){ // wat er moet veranderen als je bij een categorie een dag kiest
+  const a=maandelijks(pot,m),v=a[0],dag=+$('pdag').value;if($('lpdag').hidden||a.length>1)return[];
+  if(!v){if(!dag||!c)return[];const al=posten(m).some(p=>p.pot===pot),b=al?shift(m,1):m; // deze maand al ontvangen: vanaf de volgende
+    return[['vast/'+nid(),{soort:'in',c,wat:'',pot,per:'maand',start:opdag(b,dag),dag,door:me,t:Date.now()}]]}
+  if(!dag)return stop(v.id,m+'-01');
+  const nc=c&&v.c===oudc?c:v.c;if(nc===v.c&&dag===(v.dag||+v.start.slice(8)))return[];
+  const {id,...rest}=v,b=v.start.slice(0,7)>m?v.start.slice(0,7):m,n={...rest,c:nc,dag,start:opdag(b,dag)};
+  if(n.eind&&n.eind<n.start)return stop(id,m+'-01');
+  return v.start>=m+'-01'?[['vast/'+id,n]]:[['vast/'+nid(),n],...stop(id,m+'-01')];
+}
+
 /* ---- bijschrijven ---- */
 let post=null; // {id,datum}; met datum is het een keer van een vaste post
 function chips(sel){
@@ -604,13 +624,13 @@ function chips(sel){
 function vorm(){
   const cat=S.potjes[radio('pot')];tint('dPost',cat?kl(cat.kleur):ACCENT);
   const een=!!post?.datum&&$('bereik').value==='een',per=een?'':radio('per'),c=centen($('bedrag').value);
-  $('lbereik').hidden=!post?.datum;$('lper').hidden=een;$('leind').hidden=!per;$('ldatum').textContent=per?(post?.datum?'Vanaf':'Eerste keer'):'Datum';
+  $('lbereik').hidden=!post?.datum;$('lper').hidden=een;$('leind').hidden=!per;$('ldag').hidden=!(per&&PER[per][3]&&radio('soort')==='in');$('ldatum').textContent=per?(post?.datum?'Vanaf':'Eerste keer'):'Datum';
   $('omreken').textContent=per&&c&&per!=='maand'?`Dat is gemiddeld ${kort(permaand(c,per))} per maand.`:'';
 }
 function openPost(ref,pre={}){
   const v=ref&&(ref.datum?S.vast[ref.id]&&norm(S.vast[ref.id]):S.posten[ref.id]);post=v?ref:null;
   radio('soort',v?.soort||pre.soort||'uit');$('bedrag').value=v?invoer(v.c):'';$('wat').value=v?.wat||'';
-  $('datum').value=v?ref.datum||v.datum:pre.datum||(M===nu()?today():M+'-01');$('eind').value=v?.eind||'';$('bereik').value='';
+  $('datum').value=v?ref.datum||v.datum:pre.datum||(M===nu()?today():M+'-01');$('eind').value=v?.eind||'';$('bereik').value='';$('dagin').value=v?.dag||+$('datum').value.slice(8);
   $('pers').innerHTML=keuze('per',[['','Eenmalig'],...Object.entries(PER).map(([k,x])=>[k,x[0].slice(4).replace(/^[a-z]/,l=>l.toUpperCase())])],v?(ref.datum?v.per:''):pre.per||'');
   $('weg').hidden=!v;$('wis').textContent=ref?.datum?'Verwijder alleen deze':'Verwijder';$('wisAl').hidden=!ref?.datum;$('ePost').textContent='';
   chips(v?v.pot:pre.pot);vorm();
@@ -618,6 +638,8 @@ function openPost(ref,pre={}){
   toon('dPost',[ref,pre]);if(!v)$('bedrag').focus();
 }
 $('fPost').onchange=e=>{
+  if(e.target.id==='dagin'&&$('datum').value)$('datum').value=opdag($('datum').value.slice(0,7),+e.target.value);
+  if(e.target.id==='datum'&&e.target.value)$('dagin').value=+e.target.value.slice(8);
   if(e.target.name==='soort'||e.target.id==='datum')chips(radio('pot'));
   if(e.target.id==='wat'&&!post&&!radio('pot')){ // zelfde omschrijving als eerder: zelfde categorie
     const w=$('wat').value.trim().toLowerCase(),p=w&&vals(S.posten).filter(x=>x.soort===radio('soort')&&x.pot&&x.wat?.toLowerCase()===w).sort((a,b)=>b.t-a.t)[0];if(p)chips(p.pot)}
@@ -638,7 +660,7 @@ $('fPost').onsubmit=e=>{e.preventDefault();
   const x={soort:radio('soort'),c,wat:$('wat').value.trim(),pot:radio('pot')||'',door:oud?.door??me,t:oud?.t??Date.now()},taken=[];
   const knip=oudv&&(post.datum<d?post.datum:d);
   if(per){
-    const n={...x,per,start:d,dag:oudv?.dag&&d===post.datum&&oudv.per===per?oudv.dag:+d.slice(8)};if(eind)n.eind=eind;if(oudv?.skip)n.skip=oudv.skip;
+    const n={...x,per,start:d,dag:!$('ldag').hidden&&opdag(d.slice(0,7),+$('dagin').value)===d?+$('dagin').value:oudv?.dag&&d===post.datum&&oudv.per===per?oudv.dag:+d.slice(8)};if(eind)n.eind=eind;if(oudv?.skip)n.skip=oudv.skip;
     if(oudv&&oudv.start>=knip)taken.push(['vast/'+post.id,n]);
     else{taken.push(['vast/'+nid(),n]);if(oudv)taken.push(...stop(post.id,knip));else if(oud)taken.push(['posten/'+post.id,null])}
   }else{
@@ -655,8 +677,11 @@ $('wisAl').onclick=()=>{const{id,datum}=post,v=S.vast[id];if(!v)return $('dPost'
 
 /* ---- categorieën ---- */
 let potId=null,potM=M;
-function potlabel(){$('pblabel').textContent=radio('psoort')==='in'?'Verwacht bedrag in euro (mag leeg)':'Budget in euro (mag leeg)'}
-$('psoort').onchange=potlabel;
+function potlabel(){
+  $('lpdag').hidden=radio('psoort')!=='in'||radio('pper')!=='maand'||$('geldt').value==='x'||!!$('lpdag').dataset.veel||$('dPost').open;
+  $('pdagtip').textContent=$('pdag').value?'Het bedrag wordt dan elke maand op die dag vanzelf bijgeschreven.':'';
+  $('pblabel').textContent=radio('psoort')==='in'?'Verwacht bedrag in euro (mag leeg)':'Budget in euro (mag leeg)'}
+$('psoort').onchange=$('ppers').onchange=$('geldt').onchange=$('pdag').onchange=potlabel;
 $('kleuren').onchange=()=>tint('dPot',kl(radio('kleur')));$('dkleuren').onchange=()=>tint('dDoel',kl(radio('dkleur')));
 function openPot(id,s='uit',m=M){
   const p=S.potjes[id];potId=p?id:null;potM=m;const b=p&&budgetdoc(id,m);
@@ -664,6 +689,7 @@ function openPot(id,s='uit',m=M){
   $('ppers').innerHTML=keuze('pper',['dag','week','maand','kwartaal','jaar'].map(k=>[k,k]),b?.per||'maand');
   radio('psoort',catsoort(p||{soort:s}));potlabel();$('psoort').hidden=$('lgeldt').hidden=$('potweg').hidden=false;
   $('psoort').hidden=!!p;$('lgeldt').hidden=$('potweg').hidden=!p;$('ePot').textContent='';
+  {const a=p?maandelijks(id,m):[];$('pdag').value=a.length===1?a[0].dag||+a[0].start.slice(8):'';$('lpdag').dataset.veel=a.length>1?'1':''}potlabel();
   $('kleuren').innerHTML=verf('kleur',p?p.kleur:(actief(m,s).length+(s==='in'?4:0))%8);
   $('iconen').innerHTML=keuze('icoon',Object.keys(ICOON).map(n=>[n,svg(n),'',n]),p?p.icoon||'munt':s==='in'?'werk':'mand');
   tint('dPot',kl(radio('kleur')));toon('dPot',[id,s,m]);if(!p)$('pnaam').focus();
@@ -672,14 +698,17 @@ $('fPot').onsubmit=e=>{e.preventDefault();
   const naam=$('pnaam').value.trim(),inv=centen($('pbudget').value||'0'),per=radio('pper'),m=potM;
   if(!naam){$('ePot').textContent='Geef de categorie een naam.';$('pnaam').focus();return}
   if(inv===null){$('ePot').textContent='Dit bedrag klopt niet. Schrijf het als 250 of 250,50.';$('pbudget').focus();return}
+  if(!$('lpdag').hidden&&$('pdag').value&&!inv&&!(potId&&maandelijks(potId,m).length)){$('ePot').textContent='Vul ook in hoeveel je krijgt.';$('pbudget').focus();return}
   const id=potId||nid(),oud=S.potjes[id],soort=radio('psoort'),b={pot:id,m,c:permaand(inv,per),per,inv},xk=m+'_'+id+'_x',taken=[];
   taken.push(['potjes/'+id,{...(oud||{van:m,t:Date.now()}),soort,naam,icoon:radio('icoon'),kleur:+radio('kleur')}]);
   if(potId&&$('geldt').value==='x')taken.push(['budgets/'+xk,{...b,x:true}]);
   else{const h=budgetdoc(id,m);if(!h||h.x||(h.inv??h.c)!==inv||(h.per||'maand')!==per)taken.push(['budgets/'+m+'_'+id,b]);if(S.budgets[xk])taken.push(['budgets/'+xk,null])}
+  taken.push(...dagtaken(id,m,inv,oud?budgetdoc(id,m)?.inv??budgetdoc(id,m)?.c:0));
   bewaar($('fPot'),'ePot',taken,()=>{if($('dPost').open){radio('soort',soort);chips(id);vorm()}});
 };
 $('potweg').onclick=async()=>{const id=potId,oud={...S.potjes[id]};
-  if(await schrijf([['potjes/'+id,{...oud,tot:shift(potM,-1)}]])){$('dPot').close();ga('');toast(oud.naam+' verwijderd',()=>schrijf([['potjes/'+id,oud]]))}};
+  const vs=oud.soort==='in'?maandelijks(id,potM):[],terug=[['potjes/'+id,oud],...vs.map(v=>['vast/'+v.id,{...S.vast[v.id]}])]; // het vaste inkomen stopt mee
+  if(await schrijf([['potjes/'+id,{...oud,tot:shift(potM,-1)}],...vs.flatMap(v=>stop(v.id,potM+'-01'))])){$('dPot').close();ga('');toast(oud.naam+' verwijderd',()=>schrijf(terug))}};
 
 /* ---- sparen ---- */
 let doelId=null,inlegId=null;
