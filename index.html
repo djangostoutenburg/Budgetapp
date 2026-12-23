@@ -4,120 +4,122 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Huishoudboekje</title>
-<meta name="claude:search" content="Een gedeeld huishoudboekje voor het gezin: een budget-app voor inkomsten, uitgaven en maandbudgetten. Elk budget is een jampot op een plank die leger raakt naarmate er geld uitgaat. Met vaste lasten, een doorzoekbaar kasboek en een jaaroverzicht. Ook wel: household budget, expense tracker, potjes, kasboek.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<meta name="claude:search" content="Een gedeeld huishoudboekje voor het gezin: een budget-app waarin je zelf categorieën maakt voor uitgaven en inkomen, met eigen naam, icoon, kleur en maandbedrag. Gekleurde tegels vullen zich naarmate er geld uitgaat of binnenkomt. Met vaste lasten, een doorzoekbaar kasboek en een jaaroverzicht. Ook wel: household budget, expense tracker, kasboek.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#170d1f);--ink:light-dark(#1d1233,#f7edf6);--soft:light-dark(#655b78,#b9a9c4);--line:light-dark(#e4dfea,#3a2b47);
---wall:light-dark(#ffc2d4,#431a37);--shelf:light-dark(#2438d1,#4456e8);--red:light-dark(#c4201b,#ff8f85);--field:light-dark(#fff,#22152d)}
+--bg:light-dark(#fff,#0f0f14);--ink:light-dark(#14131a,#f4f3f8);--soft:light-dark(#66636f,#a7a4b3);--line:light-dark(#e9e7ee,#2b2a35);
+--hero:light-dark(#2b3ff2,#2433c4);--blue:light-dark(#2b3ff2,#8391ff);--pink:#ffc2d4;--red:light-dark(#c4201b,#ff8f85);--field:light-dark(#f2f1f6,#22212b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Familjen Grotesk","Trebuchet MS",sans-serif;overflow-x:clip;padding-bottom:110px}
-h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:27px;line-height:1.1;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,p{margin:0}h1{font-size:19px;font-weight:700}h2{font-size:23px;line-height:1.15;letter-spacing:-.02em;font-weight:700}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0 14px;min-height:44px;border-radius:10px}
-:focus-visible{outline:3px solid var(--shelf);outline-offset:2px}
-header,main{padding-inline:max(16px,calc((100vw - 1160px)/2))}
-header{background:var(--wall)}
-.top{display:flex;align-items:center;justify-content:space-between;padding-block:12px}
-.top button,.line{border:2px solid var(--ink);font-weight:600}
-nav{display:flex;gap:4px 22px;flex-wrap:wrap}
-nav button{padding:0;font-size:18px;border-radius:0;border-bottom:3px solid transparent;color:inherit}
-nav button[aria-current=page]{border-color:var(--ink);font-weight:700}
-.month{display:flex;align-items:center;gap:2px;margin:20px 0 4px -12px}
-.month button{font-size:24px;padding:0;width:44px}
-.month strong{font-size:19px}
-.sum{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 40px;padding-bottom:26px}
-.big{font-size:clamp(46px,11vw,84px);font-weight:700;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-dl{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0}dt{font-size:15px}dd{margin:0;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
-.shelves{--h:226px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,31%),1fr));grid-auto-rows:var(--h);margin-inline:calc(50% - 50vw);padding-inline:max(10px,calc((100vw - 1160px)/2));background:repeating-linear-gradient(transparent 0 calc(var(--h) - 34px),var(--shelf) 0 var(--h))}
-.jar{display:grid;grid-template-rows:1fr 34px;justify-items:center;align-items:end;padding:0 5px;min-height:0;border-radius:0}
-.pot{width:min(100%,122px);display:grid;justify-items:center}
-.lid{width:76%;height:17px;border-radius:5px 5px 2px 2px;background:light-dark(#1d1233,#d9c6e2);border-bottom:4px solid light-dark(#46385f,#a58fb3)}
-.glass{position:relative;width:100%;height:142px;border-radius:20px 20px 16px 16px;background:#fff4f8;overflow:hidden;border:3px solid #1d1233;display:grid;align-items:center}
-.jam{position:absolute;inset:auto 0 0;background:var(--c);border-top:4px solid #1d123333;transition:height .5s}
-.glass::after{content:"";position:absolute;left:7px;top:12px;width:6px;height:34px;border-radius:6px;background:#fffc}
-.tag{position:relative;margin:0 7px;border-radius:4px;background:#fff;color:#1d1233;padding:6px 1px;hyphens:auto;text-align:center;line-height:1.15;font-size:13.5px;border:2px solid #1d1233}
-.tag span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.tag b{display:block;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.over .tag{background:#c4201b;color:#fff}
-.edge{color:#fff;font-size:13.5px;align-self:center;white-space:nowrap}
-.new .glass{background:none;border:3px dashed var(--ink);font-size:46px;font-weight:400}
-.new .lid{visibility:hidden}.new .glass::after{display:none}
-@media(max-width:389px){.shelves{grid-template-columns:1fr 1fr}}
-main{padding-top:32px}
+button{cursor:pointer;background:none;border:0;padding:0 16px;min-height:44px;border-radius:14px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header,main{padding-inline:max(16px,calc((100vw - 1120px)/2))}
+header{background:var(--hero);color:#fff;border-radius:0 0 28px 28px;padding-bottom:26px}
+header :focus-visible{outline-color:#fff}
+.top{display:flex;align-items:center;gap:20px;padding-block:14px}.top h1{margin-right:auto}
+#share{background:#ffffff26;font-weight:600}
+nav{position:fixed;z-index:4;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;align-items:center;padding:8px 8px max(8px,env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--soft);border-top:1px solid var(--line)}
+nav button{padding:0;font-size:13px;display:grid;justify-items:center;gap:3px;min-height:50px;align-content:center}
+nav button[aria-current=page]{color:var(--ink);font-weight:700}
+nav #add{background:var(--ink);color:var(--bg);width:56px;height:56px;border-radius:20px;justify-self:center}
+nav #add svg{width:26px;height:26px}#add span{display:none}
+@media(min-width:800px){nav{position:static;display:flex;padding:0;gap:4px;background:none;border:0;color:#ffffffd0;order:1}
+nav button{font-size:16px;padding:0 14px;min-height:44px}nav [data-v] svg{display:none}nav button[aria-current=page]{color:#fff;background:#ffffff26}
+nav #add{order:9;width:auto;height:46px;display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;border-radius:14px;background:var(--pink);color:#14131a;font-weight:700;margin-left:10px}#add span{display:inline}#share{order:2}body{padding-bottom:60px}}
+.month{display:flex;align-items:center;gap:2px;margin:12px 0 2px -12px}
+.month button{padding:0;width:44px;display:grid;place-items:center}.month strong{font-weight:600}
+.month #now{width:auto;padding:0 12px;text-decoration:underline;text-underline-offset:3px}
+.sum{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px 40px}
+.big{font-size:clamp(44px,11vw,76px);font-weight:700;line-height:1.05;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:repeat(2,auto);gap:10px 32px;margin:0}dt{font-size:14px}dd{margin:0;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(min-width:800px){dl{grid-auto-flow:column;grid-template-columns:none}}
+main{padding-top:28px}
 .head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.head .new{background:var(--field);font-weight:600;display:flex;align-items:center;gap:6px;padding-left:12px}
 .tools{display:flex;gap:10px;flex:1 1 300px;max-width:560px}
-input,select{width:100%;height:48px;padding:0 12px;border:2px solid var(--ink);border-radius:10px;background:var(--field)}
-.day{font-weight:700;padding:20px 0 6px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between}
-.row{display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;border-radius:0;border-bottom:1px solid var(--line)}
-.row i{width:14px;height:20px;border-radius:4px;background:var(--c,var(--line))}
-.row small,.soft{color:var(--soft);font-size:15px}.row small{display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,calc(50% - 5px)),1fr));gap:10px;margin-bottom:34px}
+@media(min-width:800px){.tiles{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}}
+.tile{position:relative;overflow:hidden;isolation:isolate;min-height:158px;padding:14px;border-radius:22px;text-align:left;color:#14131a;background:color-mix(in srgb,var(--c) 30%,#fff);display:grid;grid-template-rows:auto 1fr auto;gap:2px}
+.tile::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:var(--w);background:var(--c);transition:width .5s}
+.tile em{font-style:normal;font-weight:600;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;padding-top:8px}
+.tile b{display:block;font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
+.tile small{font-size:13.5px}
+.tile .te{background:#b81c17;color:#fff;border-radius:7px;padding:1px 7px;margin-left:-3px;width:fit-content;max-width:100%}
+.none{grid-column:1/-1;border-radius:22px;background:var(--field);padding:26px 20px;text-align:left;display:flex;align-items:center;gap:16px;min-height:120px}
+.none svg{width:30px;height:30px}.none b{display:block;font-size:18px}
+input,select{width:100%;height:50px;padding:0 14px;border:0;border-radius:14px;background:var(--field)}
+.day{font-weight:600;padding:20px 0 8px;display:flex;justify-content:space-between;gap:12px}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 0;border-radius:0;border-top:1px solid var(--line)}
+.row i,.dot{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--c);color:#14131a}
+.row span{font-weight:500;overflow-wrap:anywhere}.row small,.soft{color:var(--soft);font-size:14px;font-weight:400}.row small{display:block}
 .row b,.day span,.yr b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.row.later b{font-weight:400}
-.empty{padding:26px 0;max-width:52ch}
-.yr{display:grid;grid-template-columns:84px 1fr 100px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.yr b{text-align:right}.bar{height:11px;border-radius:3px;min-width:2px;margin:3px 0;background:var(--c)}
+.row.later{opacity:.72}
+.empty{padding:18px 0;max-width:52ch}
+.yr{display:grid;grid-template-columns:84px 1fr 100px;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.yr b{text-align:right}.bar{height:12px;border-radius:4px;min-width:3px;margin:3px 0;background:var(--c)}
 .neg{color:var(--red)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px 56px}
-.add{position:fixed;right:max(16px,calc((100vw - 1160px)/2));bottom:20px;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px;min-height:58px;padding:0 26px;border-radius:14px;border:2px solid var(--bg)}
-.main{background:var(--ink);color:var(--bg);font-weight:700;min-height:50px}
-dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(460px,100%);max-height:92dvh;border-radius:18px;overflow:auto}
-dialog::backdrop{background:#1d1233a8}
-@media(max-width:560px){dialog{margin:auto 0 0;max-width:100%;border-radius:18px 18px 0 0}}
-form,.box{padding:22px 20px;display:grid;gap:16px}
-label,.lab{display:grid;gap:5px;font-weight:600;font-size:15px}
-label input,label select{font-size:17px;font-weight:400}
-.amount{font-size:34px!important;font-weight:700!important;height:66px}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
-.pick{position:relative;display:block;font-size:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 56px}
+.main{background:var(--ink);color:var(--bg);font-weight:700;min-height:54px}
+.line{background:var(--field);font-weight:600}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(460px,100%);max-height:94dvh;border-radius:26px;overflow:auto}
+dialog::backdrop{background:#0b0b1099}
+@media(max-width:560px){dialog{margin:auto 0 0;max-width:100%;border-radius:26px 26px 0 0}}
+form,.box{padding:22px 20px;display:grid;gap:18px}
+label,.lab{display:grid;gap:6px;font-weight:600;font-size:14.5px}
+label input,label select{font-size:16px;font-weight:400}
+.amount{font-size:32px!important;font-weight:700!important;height:68px;letter-spacing:-.03em}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border-radius:16px;padding:4px}
+.pick{position:relative;display:block;font-size:15.5px}
 .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
-.pick span{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 13px}
+.pick span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:13px}
 .pick input:checked+span{background:var(--ink);color:var(--bg)}
-.pick input:focus-visible+span{outline:3px solid var(--shelf);outline-offset:-3px}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chips .pick span{border:2px solid var(--line);border-radius:10px;font-weight:500}
-.chips .pick input:checked+span{border-color:var(--ink)}
-.dot{width:11px;height:16px;border-radius:3px;background:var(--c)}
-.sw .pick span{width:44px;padding:0;background:var(--c)!important}
-.sw .pick input:checked+span{border-width:4px}
-.check{display:flex;align-items:center;gap:12px;font-size:16px}.check input{width:24px;height:24px;accent-color:var(--shelf);flex:none}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.acts{display:flex;gap:10px}.acts .main{flex:1}
+.pick input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .pick span{background:var(--field);font-weight:500}
+.chips .pick span:has(.dot){padding-left:7px}
+.chips .pick input:checked+span{background:var(--ink)}
+.chips>button{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15.5px;border:2px dashed var(--soft);padding:0 14px 0 10px}
+.dot{width:30px;height:30px;border-radius:9px}.dot svg{width:18px;height:18px}
+.sw .pick span{width:44px;padding:0}
+.kl .pick span{background:var(--c)!important}.kl .pick input:checked+span{box-shadow:inset 0 0 0 4px var(--c),inset 0 0 0 7px #14131a}
+.check{display:flex;align-items:center;gap:12px;font-size:16px}.check input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+.acts{display:flex;gap:8px}.acts .main{flex:1}
 .err{color:var(--red);font-weight:600}.err:empty{display:none}
-#toast{position:fixed;left:16px;right:16px;bottom:92px;margin:auto;width:fit-content;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:50px;z-index:5}
+#toast{position:fixed;left:16px;right:16px;bottom:96px;margin:auto;width:fit-content;background:var(--ink);color:var(--bg);border-radius:16px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;min-height:50px;z-index:5}
 #toast button{font-weight:700;text-decoration:underline}
-#note{background:var(--ink);color:var(--bg);padding:10px 16px;text-align:center;font-size:15px}
-#start form{padding:0;max-width:640px;gap:0}
-#start label{grid-template-columns:14px 1fr 140px;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:17px}
-#start label i{width:14px;height:20px;border-radius:4px;background:var(--c)}
-#start .acts{margin-top:20px;flex-wrap:wrap}
+#note{background:var(--pink);color:#14131a;padding:10px 16px;text-align:center;font-size:14.5px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="note" role="status" hidden></div>
 <header>
-  <div class="top"><h1>Huishoudboekje</h1><button id="share">Delen</button></div>
-  <nav aria-label="Onderdelen"><button data-v="potjes">Potjes</button><button data-v="boekje">Boekje</button><button data-v="vast">Vast</button><button data-v="jaar">Jaar</button></nav>
-  <div class="month"><button id="prev" aria-label="Vorige">‹</button><strong id="mname"></strong><button id="next" aria-label="Volgende">›</button><button id="now" style="width:auto;font-size:16px;text-decoration:underline">Vandaag</button></div>
+  <div class="top"><h1>Huishoudboekje</h1><button id="share">Delen</button>
+  <nav aria-label="Onderdelen"><button data-v="potjes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Overzicht</button><button data-v="boekje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Boekje</button><button id="add" aria-label="Bijschrijven"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Bijschrijven</span></button><button data-v="vast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/></svg>Vast</button><button data-v="jaar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg>Jaar</button></nav></div>
+  <div class="month"><button id="prev" aria-label="Vorige"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="mname"></strong><button id="next" aria-label="Volgende"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button id="now">Vandaag</button></div>
   <div class="sum" id="sum"></div>
-  <div class="shelves" id="shelves"></div>
 </header>
 <main>
-  <section id="start" hidden></section>
+  <div id="cats" hidden>
+    <div class="head"><h2>Uitgaven</h2><button class="new" data-nieuw="uit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Categorie</button></div><div class="tiles" id="tUit"></div>
+    <div class="head"><h2>Inkomen</h2><button class="new" data-nieuw="in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Categorie</button></div><div class="tiles" id="tIn"></div>
+  </div>
   <div class="head" id="bar"><h2 id="title"></h2>
-    <div class="tools" id="tools"><input id="q" type="search" placeholder="Zoek" aria-label="Zoek in het boekje"><select id="filter" aria-label="Potje"></select></div></div>
-  <div id="view"><p class="empty">Het boekje wordt opengeslagen…</p></div>
+    <div class="tools" id="tools"><input id="q" type="search" placeholder="Zoek" aria-label="Zoek in het boekje"><select id="filter" aria-label="Categorie"></select></div></div>
+  <div id="view"><p class="empty">Het boekje wordt geopend…</p></div>
 </main>
-<button class="add" id="add">Bijschrijven</button>
 
 <dialog id="dPost" aria-label="Bijschrijven"><form id="fPost" novalidate>
-  <div class="seg"><label class="pick"><input type="radio" name="soort" value="uit" id="sUit"><span>Uitgave</span></label><label class="pick"><input type="radio" name="soort" value="in" id="sIn"><span>Inkomsten</span></label></div>
+  <div class="seg"><label class="pick"><input type="radio" name="soort" value="uit" id="sUit"><span>Uitgave</span></label><label class="pick"><input type="radio" name="soort" value="in" id="sIn"><span>Inkomen</span></label></div>
   <label>Bedrag in euro<input class="amount" id="bedrag" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
   <label>Omschrijving<input id="wat" maxlength="80" autocomplete="off" list="eerder"></label><datalist id="eerder"></datalist>
-  <div class="lab" id="uitpot">Uit welk potje<div class="chips" id="chips"></div></div>
+  <div class="lab">Categorie<div class="chips" id="chips"></div></div>
   <label>Datum<input type="date" id="datum"></label>
   <label class="check"><input type="checkbox" id="elke"><span>Komt elke maand terug</span></label>
   <p class="soft" id="vastuitleg" hidden>Je wijziging geldt vanaf de maand van deze datum. Eerdere maanden blijven zoals ze waren.</p>
@@ -125,14 +127,16 @@ label input,label select{font-size:17px;font-weight:400}
   <div class="acts"><button class="main">Opslaan</button><button type="button" class="line" id="wis">Verwijder</button><button type="button" data-close>Sluit</button></div>
 </form></dialog>
 
-<dialog id="dPot" aria-label="Potje"><form id="fPot" novalidate>
+<dialog id="dPot" aria-label="Categorie"><form id="fPot" novalidate>
   <h2 id="potkop"></h2>
+  <div class="seg" id="psoort"><label class="pick"><input type="radio" name="psoort" value="uit" id="pUit"><span>Uitgave</span></label><label class="pick"><input type="radio" name="psoort" value="in" id="pIn"><span>Inkomen</span></label></div>
   <label>Naam<input id="pnaam" maxlength="30" autocomplete="off"></label>
-  <label>Budget per maand in euro<input class="amount" id="pbudget" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
-  <label id="lgeldt">Dit budget geldt<select id="geldt"><option value="">vanaf deze maand</option><option value="x">alleen deze maand</option></select></label>
-  <div class="lab">Kleur<div class="chips sw" id="kleuren"></div></div>
+  <label><span id="pblabel"></span><input class="amount" id="pbudget" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+  <label id="lgeldt">Dit bedrag geldt<select id="geldt"><option value="">vanaf deze maand</option><option value="x">alleen deze maand</option></select></label>
+  <div class="lab">Icoon<div class="chips sw" id="iconen"></div></div>
+  <div class="lab">Kleur<div class="chips sw kl" id="kleuren"></div></div>
   <p class="err" id="ePot" role="alert"></p>
-  <button type="button" class="line" id="toon">Bekijk uitgaven</button>
+  <button type="button" class="line" id="toon">Bekijk wat erin staat</button>
   <div class="acts"><button class="main">Opslaan</button><button type="button" class="line" id="potweg">Verwijder</button><button type="button" data-close>Sluit</button></div>
 </form></dialog>
 
@@ -150,7 +154,26 @@ label input,label select{font-size:17px;font-weight:400}
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const KLEUR=['#ff6b6b','#ffa24d','#ffd93b','#a5cf4c','#5fd3bc','#7f9cff','#c58bf0','#ff7eb6'];
 const kl=c=>KLEUR[c]||'#b9a9c4';
-const VOORBEELD=['Boodschappen','Huur of hypotheek','Energie en water','Verzekeringen','Vervoer','Kinderen','Uit eten','Sparen'];
+const ICOON={
+  mand:'M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6',
+  huis:'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
+  stroom:'M13 2L5 13h6l-1 9 9-12h-6z',
+  auto:'M4 16v-4l2-6h12l2 6v4zM4 12h16M7 16v3M17 16v3',
+  trein:'M6 3h12v13H6zM6 10h12M8 21l2-5M16 21l-2-5',
+  eten:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 6-3 10h3',
+  kind:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21a7 7 0 0 1 14 0',
+  kleding:'M8 3L3 7l2 4 2-1v11h10V10l2 1 2-4-5-4a4 4 0 0 1-8 0z',
+  hart:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z',
+  schild:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  telefoon:'M7 2h10v20H7zM11 18h2',
+  vakantie:'M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v7a2 2 0 0 0 4 0',
+  cadeau:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S15 7 12 7',
+  sparen:'M4 7h16v12H4zM4 7l11-4v4M15 13h2',
+  werk:'M3 8h18v12H3zM9 8V4h6v4M3 13h18',
+  munt:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9a4 4 0 1 0 0 6M7 11h5M7 13h5'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICOON[k]||ICOON.munt}"/></svg>`;
+const PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const catsoort=p=>p?.soort==='in'?'in':'uit';
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const shift=(m,n)=>{const[y,k]=m.split('-').map(Number),t=y*12+k-1+n;return Math.floor(t/12)+'-'+pad(t%12+1)};
@@ -222,51 +245,55 @@ function budget(pot,m){
   return b?b.c:0;
 }
 const som=(a,s)=>a.reduce((t,p)=>t+(p.soort===s?p.c:0),0);
-const actief=m=>vals(S.potjes).filter(p=>p.van<=m&&(!p.tot||m<=p.tot)).sort((a,b)=>(a.t||0)-(b.t||0));
+const actief=(m,s)=>vals(S.potjes).filter(p=>catsoort(p)===s&&p.van<=m&&(!p.tot||m<=p.tot)).sort((a,b)=>(a.t||0)-(b.t||0));
+const catvan=p=>{const c=S.potjes[p.pot];return c&&catsoort(c)===p.soort?c:null};
 function stand(m){
-  const ps=posten(m), uit={};for(const p of ps)if(p.soort==='uit'){const k=S.potjes[p.pot]?p.pot:'';uit[k]=(uit[k]||0)+p.c}
-  const act=actief(m), ids=new Set(act.map(p=>p.id));
-  const pots=[...act,...vals(S.potjes).filter(p=>!ids.has(p.id)&&uit[p.id])].map(p=>({...p,b:ids.has(p.id)?budget(p.id,m):0,uit:uit[p.id]||0}));
-  return{ps,pots,los:uit['']||0,in:som(ps,'in'),uit:som(ps,'uit'),bud:pots.reduce((t,p)=>t+p.b,0)};
+  const ps=posten(m), op={};let los=0;for(const p of ps){if(catvan(p))op[p.pot]=(op[p.pot]||0)+p.c;else if(p.soort==='uit')los+=p.c}
+  const lijst=s=>{const act=actief(m,s),ids=new Set(act.map(p=>p.id));
+    return[...act,...vals(S.potjes).filter(p=>catsoort(p)===s&&!ids.has(p.id)&&op[p.id])].map(p=>({...p,b:ids.has(p.id)?budget(p.id,m):0,op:op[p.id]||0}))};
+  const uitc=lijst('uit'),inc=lijst('in'),binnen=som(ps,'in');
+  // verwacht inkomen: wat al binnen is, plus wat per categorie nog moet komen
+  return{ps,uitc,inc,los,in:binnen,uit:som(ps,'uit'),bud:uitc.reduce((t,p)=>t+p.b,0),verwacht:binnen+inc.reduce((t,p)=>t+Math.max(0,p.b-p.op),0)};
 }
 
 /* ---- tekenen ---- */
 function rij(p){
-  const pot=S.potjes[p.pot], later=p.datum>today();
-  const sub=[p.soort==='in'?'Inkomsten':pot?.naam||'Zonder potje',p.vast&&'elke maand',later&&'komt nog',namen[p.door]].filter(Boolean).join(', ');
-  return`<button class="row ${later?'later':''}" data-post="${esc(p.id)}" data-vast="${p.vast?1:''}" style="--c:${p.soort==='in'?'var(--shelf)':kl(pot?.kleur)}"><i></i><span>${esc(p.wat||(p.soort==='in'?'Inkomsten':pot?.naam||'Uitgave'))}<small>${esc(sub)}</small></span><b>${p.soort==='in'?'+ ':''}${eur(p.c)}</b></button>`;
+  const cat=catvan(p), later=p.datum>today(), inn=p.soort==='in';
+  const naam=cat?.naam||'Zonder categorie', sub=[p.wat&&naam,p.vast&&'elke maand',later&&'komt nog',namen[p.door]].filter(Boolean).join(', ');
+  return`<button class="row ${later?'later':''}" data-post="${esc(p.id)}" data-vast="${p.vast?1:''}" style="--c:${kl(cat?.kleur)}"><i>${svg(cat?.icoon)}</i><span>${esc(p.wat||naam)}<small>${esc(sub)}</small></span><b>${inn?'+ ':''}${eur(p.c)}</b></button>`;
 }
+function tegel(p){
+  const inn=catsoort(p)==='in',r=p.b-p.op,w=p.b?Math.min(100,p.op/p.b*100):p.op?100:0;
+  const t=inn?`<b>${kort(p.op)}</b><small>${p.b?'van '+kort(p.b)+' verwacht':'binnen'}</small>`:!p.b?`<b>${kort(p.op)}</b><small>uitgegeven</small>`:r<0?`<b class="te">${kort(-r)}</b><small>boven ${kort(p.b)}</small>`:`<b>${kort(r)}</b><small>over van ${kort(p.b)}</small>`;
+  return`<button class="tile" data-pot="${esc(p.id)}" style="--c:${kl(p.kleur)};--w:${w}%">${svg(p.icoon)}<em>${esc(p.naam)}</em><span>${t}</span></button>`;
+}
+const geen=(s,k,t)=>`<button class="none" data-nieuw="${s}">${PLUS}<span><b>${k}</b>${t}</span></button>`;
 const cijfers=a=>`<dl>${a.map(([t,c])=>`<div><dt>${t}</dt><dd>${kort(c)}</dd></div>`).join('')}</dl>`;
 function render(){
   const isJ=view==='jaar';
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('mname').textContent=isJ?M.slice(0,4):dt(M,{month:'long',year:'numeric'});
   $('now').hidden=isJ?M.slice(0,4)===today().slice(0,4):M===today().slice(0,7);
-  if(blok||!COLS.every(c=>klaar[c])){$('shelves').hidden=true;$('sum').innerHTML='';$('start').hidden=true;$('bar').hidden=true;$('add').hidden=true;return}
-  const leeg=!COLS.some(c=>Object.keys(S[c]).length)&&!zelf;
-  $('start').hidden=!leeg;$('bar').hidden=$('view').hidden=$('shelves').hidden=$('add').hidden=leeg;
-  document.querySelector('nav').hidden=leeg;
-  if(leeg){$('sum').innerHTML='<p class="big" style="font-size:clamp(38px,8vw,64px)">Verdeel de maand in potjes</p>';if(!$('start').innerHTML)begin();return}
-  $('start').innerHTML='';
+  if(blok||!COLS.every(c=>klaar[c])){$('cats').hidden=true;$('sum').innerHTML='';$('bar').hidden=true;$('add').disabled=true;return}
+  $('add').disabled=false;$('bar').hidden=false;
   const s=stand(M);
-  $('tools').hidden=view!=='boekje';$('shelves').hidden=view!=='potjes';
+  $('tools').hidden=view!=='boekje';$('cats').hidden=view!=='potjes';
   if(isJ)return jaarbeeld();
   const over=s.in-s.uit;
-  $('sum').innerHTML=`<div><p>${over<0?'Meer uitgegeven dan er binnenkwam':'Over deze maand'}</p><p class="big">${kort(over)}</p></div>`+cijfers([['Binnen',s.in],['Uitgegeven',s.uit],['In potjes',s.bud],[s.in<s.bud?'Te veel verdeeld':'Nog te verdelen',Math.abs(s.in-s.bud)]]);
+  $('sum').innerHTML=`<div><p>${over<0?'Meer uitgegeven dan er binnenkwam':'Over deze maand'}</p><p class="big">${kort(over)}</p></div>`+cijfers([['Binnen',s.in],['Uitgegeven',s.uit],['Budget',s.bud],[s.verwacht<s.bud?'Te veel verdeeld':'Nog te verdelen',Math.abs(s.verwacht-s.bud)]]);
   if(view==='potjes'){
-    $('shelves').innerHTML=s.pots.map(p=>{const r=p.b-p.uit,h=p.b?Math.max(0,Math.min(100,r/p.b*100)):0;
-      return`<button class="jar ${r<0?'over':''}" data-pot="${esc(p.id)}" style="--c:${kl(p.kleur)}"><span class="pot"><span class="lid"></span><span class="glass"><span class="jam" style="height:${h}%;${h?'':'border:0'}"></span><span class="tag"><span>${esc(p.naam)}</span><b>${kort(Math.abs(r))}</b>${r<0?'te veel':'over'}</span></span></span><span class="edge">van ${kort(p.b)}</span></button>`}).join('')
-      +`<button class="jar new" data-pot=""><span class="pot"><span class="lid"></span><span class="glass">+</span></span><span class="edge">Nieuw potje</span></button>`;
+    $('tUit').innerHTML=s.uitc.map(tegel).join('')||geen('uit','Maak je eerste uitgavencategorie','Kies zelf een naam, icoon, kleur en maandbudget.');
+    $('tIn').innerHTML=s.inc.map(tegel).join('')||geen('in','Maak je eerste inkomenscategorie','Bijvoorbeeld voor loon, toeslag of bijverdienste.');
     $('title').textContent='Laatst bijgeschreven';
     const t=today(),a=s.ps.filter(p=>p.datum<=t).slice(0,6),b=s.ps.filter(p=>p.datum>t).reverse();
-    $('view').innerHTML=(s.los?`<p class="soft">${eur(s.los)} is uitgegeven zonder potje.</p>`:'')+`<div class="cols"><div>${a.map(rij).join('')||'<p class="empty soft">Nog niets in deze maand. Schrijf je eerste uitgave of inkomsten bij.</p>'}</div>${b.length?`<div><p class="day">Komt nog deze maand</p>${b.map(rij).join('')}</div>`:''}</div>`;
+    $('view').innerHTML=(s.los?`<p class="soft">${eur(s.los)} is uitgegeven zonder categorie.</p>`:'')+`<div class="cols"><div>${a.map(rij).join('')||'<p class="empty soft">Nog niets in deze maand. Schrijf iets bij met de plusknop.</p>'}</div>${b.length?`<div><p class="day">Komt nog deze maand</p>${b.map(rij).join('')}</div>`:''}</div>`;
   }
   if(view==='boekje'){
     $('title').textContent='Alles van deze maand';
-    const f=$('filter'),old=f.value;f.innerHTML='<option value="">Alles</option><option value="+">Inkomsten</option>'+s.pots.map(p=>`<option value="${esc(p.id)}">${esc(p.naam)}</option>`).join('')+'<option value="-">Zonder potje</option>';
+    const f=$('filter'),old=f.value;f.innerHTML='<option value="">Alles</option><option value="+">Al het inkomen</option><option value="-">Zonder categorie</option>'+[['Uitgaven',s.uitc],['Inkomen',s.inc]].map(([g,a])=>a.length?`<optgroup label="${g}">${a.map(p=>`<option value="${esc(p.id)}">${esc(p.naam)}</option>`).join('')}</optgroup>`:'').join('');
     f.value=wil??old;wil=null;if(f.selectedIndex<0)f.value='';
     const q=$('q').value.trim().toLowerCase(),v=f.value;
-    const a=s.ps.filter(p=>(!v||(v==='+'?p.soort==='in':p.soort==='uit'&&(v==='-'?!S.potjes[p.pot]:p.pot===v)))&&(!q||[p.wat,S.potjes[p.pot]?.naam,namen[p.door],nf.format(p.c/100)].join(' ').toLowerCase().includes(q)));
+    const a=s.ps.filter(p=>(!v||(v==='+'?p.soort==='in':v==='-'?!catvan(p):p.pot===v))&&(!q||[p.wat,S.potjes[p.pot]?.naam,namen[p.door],nf.format(p.c/100)].join(' ').toLowerCase().includes(q)));
     let d='',h='';for(const p of a){if(p.datum!==d){d=p.datum;const u=som(a.filter(x=>x.datum===d),'uit');h+=`<p class="day">${dt(d,{weekday:'long',day:'numeric',month:'long'})}<span>${u?eur(u):''}</span></p>`}h+=rij(p)}
     $('view').innerHTML=h||`<p class="empty soft">${q||v?'Niets gevonden in deze maand.':'Deze maand is nog leeg.'}</p>`;
   }
@@ -281,54 +308,37 @@ function jaarbeeld(){
   const I=ms.reduce((t,s)=>t+s.in,0),U=ms.reduce((t,s)=>t+s.uit,0),top=Math.max(1,...ms.flatMap(s=>[s.in,s.uit]));
   $('sum').innerHTML=`<div><p>${I<U?'Tekort':'Overgehouden'} in ${y}</p><p class="big">${kort(Math.abs(I-U))}</p></div>`+cijfers([['Binnen',I],['Uitgegeven',U]]);
   $('title').textContent=ms.length?'Van maand tot maand':'';
-  const per={};ms.forEach(s=>{s.pots.forEach(p=>{if(p.uit)(per[p.id]??={naam:p.naam,c:kl(p.kleur),n:0}).n+=p.uit});if(s.los)(per['']??={naam:'Zonder potje',c:'#b9a9c4',n:0}).n+=s.los});
+  const per={};ms.forEach(s=>{s.uitc.forEach(p=>{if(p.op)(per[p.id]??={naam:p.naam,c:kl(p.kleur),n:0}).n+=p.op});if(s.los)(per['']??={naam:'Zonder categorie',c:'#b9a9c4',n:0}).n+=s.los});
   const pl=Object.values(per).sort((a,b)=>b.n-a.n);
-  $('view').innerHTML=ms.length?`<div class="cols"><div><p class="day">Binnen (blauw) en uitgegeven (rood)<span>Over</span></p>${ms.map(s=>`<div class="yr"><span>${dt(s.m,{month:'long'})}</span><span><div class="bar" style="--c:var(--shelf);width:${s.in/top*100}%" title="Binnen ${eur(s.in)}"></div><div class="bar" style="--c:#ff6b6b;width:${s.uit/top*100}%" title="Uitgegeven ${eur(s.uit)}"></div></span><b class="${s.in<s.uit?'neg':''}">${kort(s.in-s.uit)}</b></div>`).join('')}</div>
+  $('view').innerHTML=ms.length?`<div class="cols"><div><p class="day">Binnen (blauw) en uitgegeven (rood)<span>Over</span></p>${ms.map(s=>`<div class="yr"><span>${dt(s.m,{month:'long'})}</span><span><div class="bar" style="--c:var(--blue);width:${s.in/top*100}%" title="Binnen ${eur(s.in)}"></div><div class="bar" style="--c:#ff6b6b;width:${s.uit/top*100}%" title="Uitgegeven ${eur(s.uit)}"></div></span><b class="${s.in<s.uit?'neg':''}">${kort(s.in-s.uit)}</b></div>`).join('')}</div>
   <div><p class="day">Waar het geld bleef<span>Totaal</span></p>${pl.map(p=>`<div class="yr" style="grid-template-columns:128px 1fr 92px"><span style="overflow-wrap:anywhere">${esc(p.naam)}</span><div class="bar" style="--c:${p.c};width:${p.n/pl[0].n*100}%"></div><b>${kort(p.n)}</b></div>`).join('')}</div></div>`:'<p class="empty soft">Nog niets geschreven in dit jaar.</p>';
 }
 
-/* ---- eerste keer ---- */
-let zelf=false,wil=null;
-function begin(){
-  $('start').innerHTML=`<h2>Wat komt er binnen, en waar gaat het heen?</h2><p class="empty">Vul in wat je per maand verwacht. Wat je leeg laat, wordt geen potje. Alles is later aan te passen.</p>
-  <form id="fStart" novalidate><label for="b-in" style="--c:var(--shelf)"><i></i>Inkomen per maand<input id="b-in" inputmode="decimal" placeholder="€" autocomplete="off"></label>
-  ${VOORBEELD.map((n,i)=>`<label for="b${i}" style="--c:${KLEUR[i]}"><i></i>${n}<input id="b${i}" inputmode="decimal" placeholder="€" autocomplete="off"></label>`).join('')}
-  <p class="err" id="eStart" role="alert"></p><div class="acts"><button class="main" style="flex:none;padding:0 26px">Zet op de plank</button><button type="button" id="leegbegin">Begin leeg</button></div></form>`;
-  if(startDraft){for(const i in startDraft)if($(i))$(i).value=startDraft[i];startDraft=null}
-  $('leegbegin').onclick=()=>{zelf=true;render()};
-  $('fStart').onsubmit=async e=>{e.preventDefault();
-    const m=today().slice(0,7),taken=[];let i=0;
-    for(const el of $('fStart').querySelectorAll('input')){if(!el.value.trim()){i++;continue}
-      const c=centen(el.value);if(c===null){$('eStart').textContent='Dit bedrag klopt niet: '+el.value;el.focus();return}
-      if(c&&el.id==='b-in')taken.push(['vast/'+nid(),{soort:'in',c,wat:'Inkomen',pot:'',dag:1,van:m,door:me,t:Date.now()}]);
-      else if(c){const id=nid();taken.push(['potjes/'+id,{naam:VOORBEELD[i-1],kleur:i-1,van:m,t:Date.now()+i}],['budgets/'+m+'_'+id,{pot:id,m,c}])}
-      i++}
-    if(!taken.length){$('eStart').textContent='Vul minstens één bedrag in, of begin leeg.';return}
-    const b=e.submitter;if(b)b.disabled=true;M=m;await schrijf(taken);if(b)b.disabled=false};
-}
+let wil=null;
 
 /* ---- bijschrijven ---- */
-let post=null,potId=null; // post: {id,vast} die bewerkt wordt
+let post=null,potId=null,voorPost=false; // post: {id,vast} die bewerkt wordt
 const soort=()=>$('sIn').checked?'in':'uit';
 function chips(sel){
-  const a=actief(($('datum').value||M).slice(0,7));if(sel&&S.potjes[sel]&&!a.some(p=>p.id===sel))a.push({...S.potjes[sel],id:sel});
-  $('chips').innerHTML=[...a,{id:'',naam:'Zonder potje'}].map(p=>`<label class="pick"><input type="radio" name="pot" value="${esc(p.id)}" ${p.id===(sel||'')?'checked':''}><span><i class="dot" style="--c:${kl(p.kleur)}"></i>${esc(p.naam)}</span></label>`).join('');
+  const a=actief(($('datum').value||M).slice(0,7),soort()),x=S.potjes[sel];if(x&&catsoort(x)===soort()&&!a.some(p=>p.id===sel))a.push({...x,id:sel});
+  if(!a.some(p=>p.id===sel))sel='';
+  $('chips').innerHTML=[...a,{id:'',naam:'Geen'}].map(p=>`<label class="pick"><input type="radio" name="pot" value="${esc(p.id)}" ${p.id===sel?'checked':''}><span>${p.id?`<i class="dot" style="--c:${kl(p.kleur)}">${svg(p.icoon)}</i>`:''}${esc(p.naam)}</span></label>`).join('')+`<button type="button" id="cnieuw">${PLUS}Nieuwe categorie</button>`;
 }
 const potnu=()=>document.querySelector('[name=pot]:checked')?.value||'';
-function vorm(){$('uitpot').hidden=soort()==='in'}
 function openPost(p){
   post=p?{id:p.id,vast:!!p.vast}:null;
   $(p?.soort==='in'?'sIn':'sUit').checked=true;$('bedrag').value=p?invoer(p.c):'';$('wat').value=p?.wat||'';
   $('datum').value=p?.datum||(M===today().slice(0,7)?today():M+'-01');$('elke').checked=p?!!p.vast:view==='vast';
-  $('wis').hidden=!p;$('vastuitleg').hidden=!p?.vast;$('ePost').textContent='';chips(p?.pot);vorm();
+  $('wis').hidden=!p;$('vastuitleg').hidden=!p?.vast;$('ePost').textContent='';chips(p?.pot);
   $('eerder').innerHTML=[...new Set(Object.values(S.posten).map(x=>x.wat).filter(Boolean))].slice(-60).map(w=>`<option value="${esc(w)}">`).join('');
   $('dPost').showModal();if(!p)$('bedrag').focus();
 }
-$('sIn').onchange=$('sUit').onchange=vorm;
+$('sIn').onchange=$('sUit').onchange=()=>chips(potnu());
+$('chips').onclick=e=>{if(e.target.closest('#cnieuw')){voorPost=true;openPot(null,soort(),($('datum').value||M).slice(0,7))}};
 $('datum').onchange=()=>chips(potnu());
-$('wat').onchange=()=>{ // zelfde omschrijving als eerder: zelfde potje
+$('wat').onchange=()=>{ // zelfde omschrijving als eerder: zelfde categorie
   if(post||potnu())return;const w=$('wat').value.trim().toLowerCase();
-  const p=w&&vals(S.posten).filter(x=>x.soort==='uit'&&x.pot&&x.wat?.toLowerCase()===w).sort((a,b)=>b.t-a.t)[0];if(p&&S.potjes[p.pot])chips(p.pot)};
+  const p=w&&vals(S.posten).filter(x=>x.soort===soort()&&x.pot&&x.wat?.toLowerCase()===w).sort((a,b)=>b.t-a.t)[0];if(p&&S.potjes[p.pot])chips(p.pot)};
 // een vaste post stoppen vanaf maand m, zonder eerdere maanden te raken
 const stop=(id,m)=>{const v=S.vast[id];return!v?[]:v.van>=m?[['vast/'+id,null]]:[['vast/'+id,{...v,tot:shift(m,-1)}]]};
 $('fPost').onsubmit=async e=>{e.preventDefault();
@@ -336,7 +346,7 @@ $('fPost').onsubmit=async e=>{e.preventDefault();
   if(!c){$('ePost').textContent='Vul een bedrag in, bijvoorbeeld 24,95.';$('bedrag').focus();return}
   if(!/^\d{4}-\d\d-\d\d$/.test(d)){$('ePost').textContent='Kies een datum.';return}
   const m=d.slice(0,7),oud=post&&(post.vast?S.vast:S.posten)[post.id];
-  const x={soort:soort(),c,wat:$('wat').value.trim(),pot:soort()==='uit'?potnu():'',door:oud?.door??me,t:oud?.t??Date.now()};
+  const x={soort:soort(),c,wat:$('wat').value.trim(),pot:potnu(),door:oud?.door??me,t:oud?.t??Date.now()};
   const taken=[];
   if($('elke').checked){
     const n={...x,dag:+d.slice(8),van:m};if(oud?.tot&&oud.tot>=m)n.tot=oud.tot;
@@ -356,58 +366,64 @@ $('wis').onclick=async()=>{
   if(await schrijf(post.vast?stop(id,M):[[col+id,null]])){$('dPost').close();toast(post.vast?'Gestopt vanaf '+dt(M,{month:'long'}):'Verwijderd',()=>schrijf([[col+id,{...oud}]]))}
 };
 
-/* ---- potjes ---- */
-function openPot(id){
-  potId=id||null;const p=S.potjes[id];
-  $('potkop').textContent=p?p.naam+', '+dt(M,{month:'long'}):'Nieuw potje';$('pnaam').value=p?.naam||'';$('pbudget').value=p?invoer(budget(id,M)):'';
-  $('geldt').value=S.budgets[M+'_'+id+'_x']?'x':'';$('lgeldt').hidden=$('potweg').hidden=$('toon').hidden=!p;$('ePot').textContent='';
-  const k=p?p.kleur:actief(M).length%8;
+/* ---- categorieën ---- */
+let potM=M; // maand waarvoor de categorie wordt gemaakt of gewijzigd
+const potsoort=()=>$('pIn').checked?'in':'uit';
+const potlabel=()=>{$('pblabel').textContent=potsoort()==='in'?'Verwacht per maand in euro (mag leeg)':'Budget per maand in euro (mag leeg)'};
+$('pIn').onchange=$('pUit').onchange=potlabel;
+function openPot(id,s='uit',m=M){
+  potId=id||null;potM=m;const p=S.potjes[id];
+  $('potkop').textContent=p?p.naam+', '+dt(potM,{month:'long'}):'Nieuwe categorie';$('pnaam').value=p?.naam||'';$('pbudget').value=p&&budget(id,potM)?invoer(budget(id,potM)):'';
+  $('geldt').value=S.budgets[potM+'_'+id+'_x']?'x':'';$(catsoort(p||{soort:s})==='in'?'pIn':'pUit').checked=true;$('psoort').hidden=!!p;potlabel();$('lgeldt').hidden=$('potweg').hidden=$('toon').hidden=!p;$('ePot').textContent='';
+  const k=p?p.kleur:actief(potM,s).length%8;
   $('kleuren').innerHTML=KLEUR.map((c,i)=>`<label class="pick" style="--c:${c}"><input type="radio" name="kleur" value="${i}" aria-label="Kleur ${i+1}" ${i===k?'checked':''}><span></span></label>`).join('');
+  const ic=p?p.icoon||'munt':s==='in'?'werk':'mand';
+  $('iconen').innerHTML=Object.keys(ICOON).map(n=>`<label class="pick"><input type="radio" name="icoon" value="${n}" aria-label="${n}" ${n===ic?'checked':''}><span>${svg(n)}</span></label>`).join('');
   $('dPot').showModal();if(!p)$('pnaam').focus();
 }
 $('fPot').onsubmit=async e=>{e.preventDefault();
   const naam=$('pnaam').value.trim(),c=centen($('pbudget').value||'0');
-  if(!naam){$('ePot').textContent='Geef het potje een naam.';$('pnaam').focus();return}
+  if(!naam){$('ePot').textContent='Geef de categorie een naam.';$('pnaam').focus();return}
   if(c===null){$('ePot').textContent='Dit bedrag klopt niet. Schrijf het als 250 of 250,50.';$('pbudget').focus();return}
-  const id=potId||nid(),oud=S.potjes[id],x=potId&&$('geldt').value==='x',xk='budgets/'+M+'_'+id+'_x',taken=[];
-  taken.push(['potjes/'+id,{...(oud||{van:M,t:Date.now()}),naam,kleur:+document.querySelector('[name=kleur]:checked').value}]);
-  if(x)taken.push([xk,{pot:id,m:M,c,x:true}]);
-  else{if(!potId||c!==budget(id,M)||S.budgets[M+'_'+id+'_x'])taken.push(['budgets/'+M+'_'+id,{pot:id,m:M,c}]);if(S.budgets[M+'_'+id+'_x'])taken.push([xk,null])}
+  const id=potId||nid(),oud=S.potjes[id],x=potId&&$('geldt').value==='x',xk='budgets/'+potM+'_'+id+'_x',taken=[];
+  taken.push(['potjes/'+id,{...(oud||{van:potM,t:Date.now()}),soort:potsoort(),naam,icoon:document.querySelector('[name=icoon]:checked').value,kleur:+document.querySelector('[name=kleur]:checked').value}]);
+  if(x)taken.push([xk,{pot:id,m:potM,c,x:true}]);
+  else{if(!potId||c!==budget(id,potM)||S.budgets[potM+'_'+id+'_x'])taken.push(['budgets/'+potM+'_'+id,{pot:id,m:potM,c}]);if(S.budgets[potM+'_'+id+'_x'])taken.push([xk,null])}
   const b=$('fPot').querySelector('.main');b.disabled=true;const ok=await schrijf(taken);b.disabled=false;
-  if(ok)$('dPot').close();else $('ePot').textContent='Niet opgeslagen. Je invoer staat er nog.';
+  if(ok){$('dPot').close();if(voorPost&&$('dPost').open){$(potsoort()==='in'?'sIn':'sUit').checked=true;chips(id)}}else $('ePot').textContent='Niet opgeslagen. Je invoer staat er nog.';
 };
 $('potweg').onclick=async()=>{const id=potId,oud={...S.potjes[id]};
-  if(await schrijf([['potjes/'+id,{...oud,tot:shift(M,-1)}]])){$('dPot').close();toast(oud.naam+' is van de plank',()=>schrijf([['potjes/'+id,oud]]))}};
+  if(await schrijf([['potjes/'+id,{...oud,tot:shift(potM,-1)}]])){$('dPot').close();toast(oud.naam+' verwijderd',()=>schrijf([['potjes/'+id,oud]]))}};
 $('toon').onclick=()=>{wil=potId;$('q').value='';$('dPot').close();ga('boekje')};
 
 /* ---- bediening ---- */
 function ga(v){view=v;render();scrollTo(0,0)}
-document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)ga(v)};
+document.querySelector('nav').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)ga(v)};
 const stap=n=>{M=shift(M,view==='jaar'?n*12:n);volgJaar();render()};
 $('prev').onclick=()=>stap(-1);$('next').onclick=()=>stap(1);$('now').onclick=()=>{M=today().slice(0,7);volgJaar();render()};
 $('q').oninput=$('filter').onchange=()=>render();
+$('dPot').addEventListener('close',()=>voorPost=false);
 $('add').onclick=()=>openPost();$('share').onclick=()=>$('dShare').showModal();
-$('shelves').onclick=e=>{const b=e.target.closest('[data-pot]');if(b)openPot(b.dataset.pot)};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.nieuw)openPot(null,b.dataset.nieuw);else if(b?.dataset.pot)openPot(b.dataset.pot)};
 $('view').onclick=e=>{const b=e.target.closest('[data-post]');if(b){const p=posten(M).find(p=>p.id===b.dataset.post&&!!p.vast===!!b.dataset.vast);if(p)openPost(p)}};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d&&d.id==='dShare'||e.target.closest('[data-close]'))d.close()});
 
 /* ---- invoer bewaren als de pagina ververst ---- */
-let startDraft=null,terug=null;
+let terug=null;
 const VELD=['bedrag','wat','datum','pnaam','pbudget','geldt'];
 function momentopname(){
-  const o={view,M,zelf,start:Object.fromEntries([...document.querySelectorAll('#start input')].map(i=>[i.id,i.value]))};
-  if($('dPost').open||$('dPot').open)Object.assign(o,{open:$('dPost').open?'dPost':'dPot',post,potId,velden:Object.fromEntries(VELD.map(i=>[i,$(i).value])),soort:soort(),elke:$('elke').checked,pot:potnu(),kleur:document.querySelector('[name=kleur]:checked')?.value});
+  const o={view,M};
+  if($('dPost').open||$('dPot').open)Object.assign(o,{dPost:$('dPost').open,dPot:$('dPot').open,post,potId,velden:Object.fromEntries(VELD.map(i=>[i,$(i).value])),soort:soort(),elke:$('elke').checked,pot:potnu(),psoort:potsoort(),potM,kleur:document.querySelector('[name=kleur]:checked')?.value,icoon:document.querySelector('[name=icoon]:checked')?.value});
   return o;
 }
 function herstel(){
-  if(!terug||!COLS.every(c=>klaar[c]))return;const o=terug;terug=null;if(!o.open)return;
-  if(o.open==='dPost')openPost(o.post&&posten(M).find(p=>p.id===o.post.id)||undefined);else openPot(o.potId);
-  VELD.forEach(i=>$(i).value=o.velden[i]);
-  if(o.open==='dPost'){post=o.post;$(o.soort==='in'?'sIn':'sUit').checked=true;$('elke').checked=o.elke;chips(o.pot);vorm()}
-  else if(o.kleur){const k=document.querySelector(`[name=kleur][value="${+o.kleur}"]`);if(k)k.checked=true}
+  if(!terug||!COLS.every(c=>klaar[c]))return;const o=terug;terug=null;
+  const vul=a=>a.forEach(i=>$(i).value=o.velden[i]);
+  if(o.dPost){openPost(o.post&&posten(M).find(p=>p.id===o.post.id)||undefined);vul(['bedrag','wat','datum']);post=o.post;$(o.soort==='in'?'sIn':'sUit').checked=true;$('elke').checked=o.elke;chips(o.pot)}
+  if(o.dPot){voorPost=o.dPost;openPot(o.potId,o.psoort,o.potM);vul(['pnaam','pbudget','geldt']);for(const n of['kleur','icoon'])for(const e of document.getElementsByName(n))if(e.value===o[n])e.checked=true}
 }
 async function start(d){
-  if(d?.M){view=d.view;M=d.M;zelf=!!d.zelf;startDraft=d.start;terug=d}
+  if(d?.M){view=d.view;M=d.M;terug=d}
   render();
   if(!window.claude?.use){store=lokaal();fout='Dit boekje staat alleen in deze browser. Open het in Claude om het te delen.'}
   else{

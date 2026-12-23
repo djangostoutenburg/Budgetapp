@@ -1,6 +1,6 @@
 # Huishoudboekje
 
-Een gedeeld huishoudboekje: maandbudgetten in potjes, inkomsten, uitgaven, vaste lasten en een jaaroverzicht.
+Een gedeeld huishoudboekje: zelfgemaakte categorieën voor uitgaven en inkomen met een maandbedrag, een kasboek, vaste lasten en een jaaroverzicht.
 
 De hele app zit in `index.html`, zonder bouwstap.
 
