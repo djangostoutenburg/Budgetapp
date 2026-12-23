@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0b0e">
 <title>Huishoudboekje</title>
-<meta name="claude:search" content="Een gedeeld huishoudboekje voor het gezin, als app: je maakt zelf categorieën voor uitgaven en inkomen en legt vast wat per dag, week, maand, kwartaal of jaar terugkomt. Zwart met felgroen: een grote ring toont wat er deze maand over is, daaronder een lijst categorieën met voortgangsbalkjes. Met kasboek, kalender, vaste posten, spaardoelen en jaaroverzicht, en met huishoudelijke taken die je aan een gezinslid geeft. Ook wel: takenlijst, chore chart, household budget, expense tracker, kasboek.">
+<meta name="claude:search" content="Een gedeeld huishoudboekje voor het gezin, als app: je maakt zelf categorieën voor uitgaven en inkomen en legt vast wat per dag, week, maand, kwartaal of jaar terugkomt. Zwart met felgroen: je kiest bij het openen wie je bent; een grote ring toont wat er deze maand over is, daaronder een lijst categorieën met voortgangsbalkjes. Met kasboek, kalender, vaste posten, spaardoelen en jaaroverzicht, en met huishoudelijke taken die je aan een gezinslid geeft. Ook wel: takenlijst, chore chart, household budget, expense tracker, kasboek.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0a0b0e;--ink:#f4f5f7;--soft:#9a9fab;--line:#23262d;--field:#15171c;--op:#20232a;--a:#c8f560;--red:#ff8a78;--veer:cubic-bezier(.2,.9,.25,1)}
@@ -21,8 +21,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #kop,.in{padding-inline:20px}#kop{padding-top:14px;padding-bottom:24px}
 #app{flex:1;min-height:0;position:relative;background:var(--bg)}#app.los{transition:translate .45s var(--veer)}
 #laad{position:fixed;z-index:0;top:16px;left:50%;margin-left:-19px;width:38px;height:38px;opacity:0;pointer-events:none}.laad{stroke:#23262d;stroke-width:3.2;width:100%;height:100%}.laad .b{stroke:var(--a)}
-#laad.bezig,.wacht{animation:draai .8s linear infinite}@keyframes draai{to{rotate:360deg}}
-.wacht{width:46px;height:46px;margin:34vh auto 18px}.wacht+p{text-align:center;color:var(--soft)}
+#laad.bezig{animation:draai .8s linear infinite}@keyframes draai{to{rotate:360deg}}
+
 .maand{display:flex;align-items:center;justify-content:space-between}
 .maand button{min-width:44px;display:grid;place-items:center;border-radius:50%;background:var(--field)}.maand .kies{font-weight:700;padding:0 18px;border-radius:22px;background:none}
 .kies::first-letter{text-transform:uppercase}.maand svg{width:19px;height:19px}
@@ -86,7 +86,20 @@ input,select{width:100%;height:52px;padding:0 16px;border:0;border-radius:18px;b
 @media(hover:hover){.vink:hover i{box-shadow:inset 0 0 0 2px var(--a)}}
 .lid{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;width:100%;padding:12px 0;font-weight:600}.lid+.lid{border-top:1px solid var(--line)}.lid small{display:block;color:var(--soft);font-weight:400;font-size:14px}.lid b{color:var(--soft);font-weight:500;font-size:14.5px}
 .link{color:var(--a);font-weight:600}.kaart{background:var(--field);border-radius:28px;padding:20px 18px}.kaart ol{margin:12px 0 0;padding-left:22px;color:var(--soft);display:grid;gap:6px}.kaart li b{color:var(--ink);font-weight:600}
-.welkom{margin:0 14px 24px}.welkom p{color:var(--soft);margin:4px 0 14px}.filter{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:14px -20px 0;padding-inline:20px}.filter button{flex:none;display:flex;align-items:center;gap:8px;background:var(--field);border-radius:22px;padding:0 16px;font-weight:600}.filter [aria-pressed=true]{background:var(--a);color:#0a0b0e}
+#note{position:relative;z-index:8}
+#inlog{position:fixed;inset:0;z-index:6;overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none;background:radial-gradient(90% 46% at 50% 16%,#c8f5601f,transparent),var(--bg);display:grid;justify-items:center;align-content:space-between;gap:26px;padding:max(44px,8vh) 24px max(26px,env(safe-area-inset-bottom,0px));transition:opacity .45s,scale .45s var(--veer)}
+#inlog.weg{opacity:0;scale:1.06;pointer-events:none}
+#inlog>*{width:min(100%,400px)}
+.embleem{position:relative;width:min(248px,60vw)!important;aspect-ratio:1;margin-inline:auto}.embleem>svg{width:100%;height:100%;overflow:visible;stroke-width:15;animation:draai 26s linear infinite}
+#inlog.laadt .embleem>svg{animation-duration:2.4s}.embleem path{animation:groei .9s var(--veer) backwards;animation-delay:calc(var(--i)*60ms)}@keyframes groei{from{stroke-dasharray:0 100}}
+.embleem>i{position:absolute;inset:25%;border-radius:50%;background:var(--c,var(--field));color:var(--a);display:grid;place-items:center;font-style:normal;font-size:60px;font-weight:700;letter-spacing:-.04em;transition:background .3s,color .3s}.embleem>i.naam{color:#0a0b0e}.embleem>i svg{width:50px;height:50px;stroke-width:1.5}
+.groet{text-align:center}.groet h1{font-size:clamp(34px,10vw,44px);font-weight:800;letter-spacing:-.05em;line-height:1.05;overflow-wrap:anywhere}.groet p{color:var(--soft);font-size:17px;margin-top:10px;text-wrap:balance}
+#keuze{min-height:120px;display:grid;align-content:end;gap:12px}#keuze form{padding:0;gap:14px}#keuze input:not([type=radio]){height:58px;border-radius:29px;text-align:center;font-size:18px;font-weight:600}
+#keuze .vol{min-height:60px;border-radius:30px;font-size:17px;width:100%}#keuze .licht{width:100%;background:var(--field)}#keuze .verf{display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;gap:0}#keuze .verf .pick{scale:.74;margin-inline:-6px}#keuze .verf .pick input:checked+span{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--ink)}
+.wieben{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 20px;margin-bottom:10px}.wieben button{display:grid;justify-items:center;gap:9px;width:88px;font-weight:600;text-align:center;overflow-wrap:anywhere}.wieben .pop{width:78px;height:78px;font-size:31px;transition:scale .3s var(--veer),box-shadow .3s}.wieben button:hover .pop{scale:1.06;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--c)}
+@media(max-height:690px){#inlog{padding-top:26px;gap:16px}.embleem{width:150px!important}.embleem>i{font-size:38px}.embleem>i svg{width:34px;height:34px}}
+@media(min-width:900px){#inlog{align-content:center;gap:34px}}
+.filter{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:14px -20px 0;padding-inline:20px}.filter button{flex:none;display:flex;align-items:center;gap:8px;background:var(--field);border-radius:22px;padding:0 16px;font-weight:600}.filter [aria-pressed=true]{background:var(--a);color:#0a0b0e}
 .check{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--ink);font-weight:500}.check input{width:26px;height:26px;accent-color:var(--a);flex:none}
 .acties{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}.acties.mid{justify-content:center}
 .vol{background:var(--a);color:#0a0b0e;font-weight:700;min-height:54px;padding:0 24px;border-radius:27px;text-align:center}
@@ -124,9 +137,9 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
 .tek .pick span{width:46px;height:46px;padding:0}.verf .pick span{background:var(--c)!important;border-radius:50%}.verf .pick input:checked+span{box-shadow:0 0 0 3px var(--field),0 0 0 5.5px var(--ink)}
 .mnd{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}.mnd button{background:var(--op);border-radius:18px;min-height:54px;text-align:center;font-weight:600}.mnd [aria-pressed=true]{background:var(--a);color:#0a0b0e}
 .err{color:var(--red);font-weight:600}.err:empty{display:none}
-#toast{position:fixed;z-index:5;left:14px;bottom:92px;width:fit-content;max-width:calc(100% - 28px);background:#2c3038;border-radius:22px;padding:4px 20px;display:flex;align-items:center;gap:16px;min-height:54px;font-weight:600;box-shadow:0 12px 30px #000;animation:op .4s var(--veer)}#toast button{font-weight:700;color:var(--a)}
+#toast{position:fixed;z-index:7;left:14px;bottom:92px;width:fit-content;max-width:calc(100% - 28px);background:#2c3038;border-radius:22px;padding:4px 20px;display:flex;align-items:center;gap:16px;min-height:54px;font-weight:600;box-shadow:0 12px 30px #000;animation:op .4s var(--veer)}#toast button{font-weight:700;color:var(--a)}
 @keyframes op{from{translate:0 30px;opacity:0}}
-@media(prefers-reduced-motion:reduce){*,::backdrop,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){transition:none!important;animation:none!important}#laad.bezig,.wacht{animation:draai 1.6s linear infinite!important}}
+@media(prefers-reduced-motion:reduce){*,::backdrop,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){transition:none!important;animation:none!important}#laad.bezig,#inlog.laadt .embleem>svg{animation:draai 1.6s linear infinite!important}}
 </style>
 </head>
 <body>
@@ -134,7 +147,7 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
 <div id="laad" role="status"><svg class="laad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle class="b" cx="12" cy="12" r="9.5" pathLength="100" stroke-dasharray="28 100" transform="rotate(-90 12 12)"/></svg></div>
 <div id="app">
   <div id="links">
-    <section id="kop" aria-label="Deze maand"><div class="wacht"><svg class="laad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle class="b" cx="12" cy="12" r="9.5" pathLength="100" stroke-dasharray="28 100" transform="rotate(-90 12 12)"/></svg></div><p>Je boekje wordt geopend</p></section>
+    <section id="kop" aria-label="Deze maand"></section>
     <section id="menu" aria-label="Meer"></section>
   </div>
   <section id="lijst" aria-label="Categorieën"></section>
@@ -150,6 +163,9 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
   </section>
 </div>
 <button id="plus" hidden></button>
+<section id="inlog" class="laadt" aria-label="Welkom"><div class="embleem"><svg viewBox="0 0 250 250" id="bogen" aria-hidden="true"></svg><i id="hart"></i></div>
+  <div class="groet" role="status"><h1 id="gtitel">Huishoudboekje</h1><p id="gtekst">Je boekje wordt geopend</p></div>
+  <div id="keuze"></div></section>
 
 <dialog id="dPost" aria-label="Bijschrijven"><div class="greep"></div><form id="fPost" novalidate><div class="kk">
   <div class="seg"><label class="pick"><input type="radio" name="soort" value="uit"><span>Uitgave</span></label><label class="pick"><input type="radio" name="soort" value="in"><span>Inkomen</span></label></div>
@@ -215,7 +231,7 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
   <label class="check" id="lik"><input type="checkbox" id="ikke">Dit ben ik</label>
   <p class="err" id="eLid" role="alert"></p>
   <div class="acties" style="margin:0"><button class="vol" style="flex:1">Opslaan</button><button type="button" class="licht" data-dicht>Sluit</button></div>
-  <button type="button" class="knop" id="lidweg">Haal uit het huishouden</button>
+  <button type="button" class="knop" id="lidweg">Haal uit het huishouden</button><button type="button" class="knop" id="uitlog">Uitloggen op dit apparaat</button>
 </form></dialog>
 
 <dialog id="dHuis" aria-label="Naam van het huishouden"><div class="greep"></div><form id="fHuis" novalidate>
@@ -396,7 +412,8 @@ function strook(p){
 const groep=(a,f)=>{let d='',h='';for(const p of a){if(p.datum!==d){d=p.datum;const u=som(a.filter(x=>x.datum===d),'uit');h+=`<p class="dag">${dt(d,{weekday:'long',day:'numeric',month:'long'})}<span>${u?eur(u):''}</span></p>`}h+=f(p)}return h};
 function render(){
   const ok=kan();$('plus').hidden=!ok;$('plus').innerHTML=PLUS+(R==='taken'?'Nieuwe taak':R==='samen'?'Persoon toevoegen':R==='sparen'?'Nieuw spaardoel':R.startsWith('doel-')?'Inleggen':'Bijschrijven');
-  if(!ok){if(!blok)$('kop').innerHTML=`<div class="wacht">${$('laad').innerHTML}</div><p>Je boekje wordt geopend</p>`;$('menu').innerHTML=$('lijst').innerHTML='';$('scherm').hidden=true;$('app').classList.remove('open');return}
+  inloggen(ok);
+  if(!ok){$('menu').innerHTML=$('lijst').innerHTML='';$('scherm').hidden=true;$('app').classList.remove('open');return}
   thuis();scherm();
 }
 // wat er na elke dag over is; bekende posten van na vandaag staan gestippeld
@@ -442,9 +459,8 @@ function thuis(){
   const feiten=[['Binnen',kort(s.in)],!heen&&s.verwacht>s.in&&['Nog verwacht',kort(s.verwacht-s.in)],['Uitgegeven',kort(s.uit)],sp&&['Gespaard',kort(sp)],s.bud&&[vrij<0?'Te veel verdeeld':'Nog niet verdeeld',kort(Math.abs(vrij))]].filter(Boolean).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   const leeg=(k,c,t)=>`<button class="strook leeg" data-nieuw="${k}" style="--c:${KLEUR[c]};"><em>${t}</em>${PLUS}</button>`;
   const blokje=(k,t,a,l)=>{return a.length?`<div class="tussen"><h3>${t}</h3><button data-nieuw="${k}" aria-label="Nieuwe categorie">${PLUS}Categorie</button></div><div class="stroken">${a.map(p=>strook(p)).join('')}</div>`:l};
-  const vrije=leden().filter(l=>!l.uid),welkom=ik()?'':`<div class="kaart welkom"><h3>${S.huis.info?.naam?'Welkom bij '+esc(S.huis.info.naam):'Welkom'}</h3><p>Wie ben jij? Dan weten jullie wie wat doet.</p><div class="chips">${vrije.map(l=>`<button data-benik="${esc(l.id)}">${esc(l.naam)}</button>`).join('')}<button data-nieuwik>${PLUS}${vrije.length?'Iemand anders':'Vul je naam in'}</button></div></div>`;
   const kaal=!s.uitc.length&&!s.inc.length;
-  $('lijst').innerHTML=welkom+(kaal?`<div class="stroken">${leeg('uit',3,'Maak je eerste categorie voor uitgaven')}${leeg('in',5,'Maak je eerste categorie voor inkomen')}</div>`:blokje('uit','Uitgaven',s.uitc,`<div class="stroken">${leeg('uit',3,'Maak je eerste categorie voor uitgaven')}</div>`)+(s.los?`<p class="tussen">Zonder categorie uitgegeven<b>${eur(s.los)}</b></p>`:'')+blokje('in','Inkomen',s.inc,`<div class="stroken" style="margin-top:26px">${leeg('in',5,'Maak je eerste categorie voor inkomen')}</div>`));
+  $('lijst').innerHTML=(kaal?`<div class="stroken">${leeg('uit',3,'Maak je eerste categorie voor uitgaven')}${leeg('in',5,'Maak je eerste categorie voor inkomen')}</div>`:blokje('uit','Uitgaven',s.uitc,`<div class="stroken">${leeg('uit',3,'Maak je eerste categorie voor uitgaven')}</div>`)+(s.los?`<p class="tussen">Zonder categorie uitgegeven<b>${eur(s.los)}</b></p>`:'')+blokje('in','Inkomen',s.inc,`<div class="stroken" style="margin-top:26px">${leeg('in',5,'Maak je eerste categorie voor inkomen')}</div>`));
   const komt=vals(S.vast).map(v=>({...v,vast:true,per:norm(v).per,datum:volgende(v,vandn(dn(t)+1))})).filter(v=>v.datum&&dn(v.datum)-dn(t)<=31).concat(vals(S.posten).filter(p=>p.datum>t&&dn(p.datum)-dn(t)<=31)).sort((a,b)=>-nieuwst(a,b)).slice(0,4);
   const vs=vals(S.vast).filter(v=>v.soort==='uit'&&loopt(v,M)).map(v=>({m:permaand(v.c,norm(v).per),k:kl(catvan(v)?.kleur)})).sort((a,b)=>b.m-a.m),dl=vals(S.doelen).sort((x,y)=>(x.t||0)-(y.t||0)),d0=dl.find(d=>gespaard(d.id)<d.c)||dl[0];
   const per={};for(const p of s.ps)if(p.soort==='uit')per[p.datum]=(per[p.datum]||0)+p.c;const top=Math.max(1,...Object.values(per));
@@ -685,6 +701,41 @@ $('fInleg').onsubmit=e=>{e.preventDefault();const c=centen($('ibedrag').value),d
   bewaar($('fInleg'),'eInleg',[['inleg/'+(inlegId||nid()),{doel:doelId,c:c*+radio('richting'),datum,door:oud?.door??me,t:oud?.t||Date.now()}]])};
 $('inlegweg').onclick=async()=>{const id=inlegId,oud={...S.inleg[id]};if(await schrijf([['inleg/'+id,null]])){$('dInleg').close();toast('Verwijderd',()=>schrijf([['inleg/'+id,oud]]))}};
 
+/* ---- openingsscherm: laden, kiezen wie je bent, begroeten ---- */
+// Wie er binnen mag, regelt Claude. Hier koppelt een account zich alleen aan een persoon.
+let fase='',nieuw=false,binnen=false;
+const UIT='huishoudboekje-uit',uit=v=>{try{if(v===undefined)return localStorage.getItem(UIT)==='1';v?localStorage.setItem(UIT,'1'):localStorage.removeItem(UIT)}catch{return false}};
+$('bogen').innerHTML=KLEUR.map((c,i)=>{const p=h=>{const w=h*Math.PI/180;return(125+112*Math.cos(w)).toFixed(1)+' '+(125+112*Math.sin(w)).toFixed(1)};return`<path style="--i:${i};stroke:${c}" d="M${p(i*45+6)}A112 112 0 0 1 ${p(i*45+36)}" pathLength="100" stroke-dasharray="100 100"/>`}).join('');
+function hart(naam,kleur){const h=$('hart'),n=(naam||'').trim();h.className=n?'naam':'';h.style.setProperty('--c',n?kl(kleur):'');h.innerHTML=n?esc([...n][0].toUpperCase()):svg('huis')}
+hart();
+const open0=o=>{$('app').inert=$('plus').inert=o};open0(true);
+function sluit(){binnen=true;open0(false);const el=$('inlog');el.classList.add('weg');setTimeout(()=>{if(binnen)el.hidden=true},stilte.matches?0:460)}
+function inloggen(ok){
+  if(binnen)return;if(ok&&!me)return sluit();
+  const ikzelf=ok&&ik(),vrij=ok?leden().filter(l=>!l.uid):[],huis=S.huis.info?.naam;
+  if(ok&&!vrij.length)nieuw=!ikzelf;
+  const f=blok?'blok':!ok?'laden':ikzelf?(uit()?'verder':'hoi'):nieuw?'nieuw'+!!huis:'kies'+JSON.stringify(vrij)+huis;if(f===fase)return;
+  const oudnaam=$('inaam')?.value,oudhuis=$('ihuis')?.value;fase=f;
+  const zet=(t,x,h='')=>{$('gtitel').textContent=t;$('gtekst').textContent=x;$('keuze').innerHTML=h};
+  $('inlog').classList.toggle('laadt',f==='laden');
+  if(f==='blok')zet('Bijna binnen',blok);
+  else if(f==='laden')zet('Huishoudboekje','Je boekje wordt geopend');
+  else if(f==='hoi'){zet('Hoi '+ikzelf.naam,huis||'Je boekje staat klaar');hart(ikzelf.naam,ikzelf.kleur);setTimeout(sluit,stilte.matches?0:1100)}
+  else if(f==='verder'){zet('Hoi '+ikzelf.naam,huis||'Welkom terug');hart(ikzelf.naam,ikzelf.kleur);$('keuze').innerHTML=`<button class="vol" id="verder">Verder als ${esc(ikzelf.naam)}</button>`;$('verder').onclick=()=>{uit(false);sluit()}}
+  else if(nieuw){
+    zet(huis?'Welkom bij '+huis:'Welkom',huis?'Vul je naam in, dan hoor je erbij.':'Samen grip op jullie geld en de klussen in huis.',`<form id="fIn" novalidate><input id="inaam" maxlength="24" autocomplete="given-name" placeholder="Hoe heet je?" aria-label="Je naam">${huis?'':'<input id="ihuis" maxlength="30" autocomplete="off" placeholder="Naam huishouden (mag leeg)" aria-label="Naam van jullie huishouden">'}<div class="chips tek verf">${verf('ikleur',(leden().length*3+3)%8)}</div><p class="err groet" id="eIn" role="alert"></p><button class="vol">Doe mee</button>${vrij.length?'<button type="button" class="licht" id="terugkies">Terug</button>':''}</form>`);
+    if(oudnaam)$('inaam').value=oudnaam;if(oudhuis&&$('ihuis'))$('ihuis').value=oudhuis;
+    const kleurt=()=>hart($('inaam').value,radio('ikleur'));kleurt();$('fIn').oninput=kleurt;if(vrij.length){$('inaam').focus();$('terugkies').onclick=()=>{nieuw=false;hart();render()}}
+    $('fIn').onsubmit=async e=>{e.preventDefault();const naam=$('inaam').value.trim(),h=$('ihuis')?.value.trim(),b=$('fIn').querySelector('.vol');if(!naam){$('eIn').textContent='Vul je naam in.';$('inaam').focus();return}
+      b.disabled=true;const goed=await schrijf([...(h&&!S.huis.info?.naam?[['huis/info',{naam:h}]]:[]),['leden/'+nid(),{naam,kleur:+radio('ikleur'),uid:me,t:Date.now()}]]);b.disabled=false;if(goed)uit(false)};
+  }else{
+    zet(huis?'Welkom bij '+huis:'Welkom','Wie ben jij?',`<div class="wieben">${vrij.map(l=>`<button data-benik="${esc(l.id)}">${pop(l)}${esc(l.naam)}</button>`).join('')}</div><button class="licht" id="ander">Ik sta er niet bij</button>`);
+    $('ander').onclick=()=>{nieuw=true;render()};
+    $('keuze').querySelector('.wieben').onclick=async e=>{const id=e.target.closest('[data-benik]')?.dataset.benik,l=S.leden[id];if(!l||l.uid)return;hart(l.naam,l.kleur);if(await schrijf([['leden/'+id,{...l,uid:me}]]))uit(false)};
+  }
+}
+$('uitlog').onclick=()=>{uit(true);$('dLid').close();binnen=false;fase='';$('inlog').hidden=false;$('inlog').offsetWidth;$('inlog').classList.remove('weg');open0(true);ga('');render()};
+
 /* ---- taak, persoon en huishouden bewerken ---- */
 let taakId=null,lidId=null;
 const beurtvorm=()=>{$('lbeurt').hidden=!radio('tper')||leden().length<2};
@@ -701,10 +752,10 @@ $('fTaak').onsubmit=e=>{e.preventDefault();const titel=$('ttitel').value.trim(),
   if(datum)n.dag=o?.dag&&o.datum===datum?o.dag:+datum.slice(8);if(o?.klaar&&!per)n.klaar=o.klaar;
   bewaar($('fTaak'),'eTaak',[['taken/'+(taakId||nid()),n]],()=>toast(o?'Aangepast':n.wie?'Taak voor '+S.leden[n.wie].naam:'Taak toegevoegd'))};
 $('taakweg').onclick=async()=>{const id=taakId,o={...S.taken[id]};if(await schrijf([['taken/'+id,null]])){$('dTaak').close();toast('Verwijderd',()=>schrijf([['taken/'+id,o]]))}};
-function openLid(id,mij=false){
-  const l=S.leden[id];lidId=l?id:null;$('lidkop').textContent=mij?'Wie ben jij?':l?l.naam:'Persoon toevoegen';$('lnaam').value=l?.naam||'';$('eLid').textContent='';$('lidweg').hidden=!l;
-  $('ikke').checked=mij||!!l?.uid&&l.uid===me;$('lik').hidden=!me||mij||!!(l?.uid&&l.uid!==me)||!l&&!!ik();
-  $('lkleuren').innerHTML=verf('lkleur',l?l.kleur:leden().length*3%8);toon('dLid',[id,mij]);if(!l)$('lnaam').focus();
+function openLid(id){
+  const l=S.leden[id];lidId=l?id:null;$('lidkop').textContent=l?l.naam:'Persoon toevoegen';$('lnaam').value=l?.naam||'';$('eLid').textContent='';$('lidweg').hidden=!l||l.uid===me;$('uitlog').hidden=!l||!me||l.uid!==me;
+  $('ikke').checked=!!l?.uid&&l.uid===me;$('lik').hidden=!me||!!(l?.uid&&l.uid!==me)||!l&&!!ik();
+  $('lkleuren').innerHTML=verf('lkleur',l?l.kleur:leden().length*3%8);toon('dLid',[id]);if(!l)$('lnaam').focus();
 }
 // een account hoort bij hooguit een persoon
 const koppel=id=>leden().filter(x=>x.uid===me&&x.id!==id).map(({id:i,uid,...x})=>['leden/'+i,x]);
@@ -739,7 +790,6 @@ $('maanden').onclick=e=>{const m=e.target.dataset.m;if(m){$('dMaand').close();na
 $('app').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.vink)vink(d.vink);else if(d.taak)openTaak(d.taak);else if('wiens'in d){wiens=d.wiens;render()}else if('lid'in d)openLid(d.lid||undefined);else if('huis'in d)openHuis();
-  else if('nieuwik'in d)openLid(undefined,true);else if(d.benik){const l=S.leden[d.benik];if(l&&!l.uid)schrijf([['leden/'+d.benik,{...l,uid:me}],...koppel(d.benik)]).then(ok=>ok&&toast('Hoi '+l.naam+', je doet mee'))}
   else if('ga'in d)ga(d.ga);else if(d.stap)stap(+d.stap);else if('kies'in d){kj=+M.slice(0,4);maanden();$('dMaand').showModal()}
   else if(d.nieuw)openPot(null,d.nieuw);else if(d.post)openPost(d.datum?{id:d.post,datum:d.datum}:{id:d.post});
   else if(d.dag){dag=d.dag;render()}else if(d.m)naar(d.m);else if('vast'in d)openPost(null,{per:'maand'});
@@ -782,9 +832,10 @@ $('app').addEventListener('touchend',e=>{if(tx==null)return;const t=e.changedTou
 /* ---- invoer bewaren als de pagina ververst ---- */
 let terug=null;
 const velden=d=>[...$(d).querySelectorAll('input,select')];
-const momentopname=()=>({M,dag,vensters:stapel.map(({d,args})=>({d,args,w:Object.fromEntries(velden(d).filter(e=>e.type!=='radio'||e.checked).map(e=>[e.type==='radio'?'@'+e.name:e.id,e.type==='checkbox'?e.checked:e.value]))}))});
+const momentopname=()=>({M,dag,inaam:$('inaam')?.value,vensters:stapel.map(({d,args})=>({d,args,w:Object.fromEntries(velden(d).filter(e=>e.type!=='radio'||e.checked).map(e=>[e.type==='radio'?'@'+e.name:e.id,e.type==='checkbox'?e.checked:e.value]))}))});
 function herstel(){
   if(!terug||!kan())return;const o=terug;terug=null;
+  if($('inaam')&&o.inaam){$('inaam').value=o.inaam;$('fIn').oninput()}
   for(const{d,args,w}of o.vensters||[]){if(!VENSTER[d])continue;VENSTER[d](...args.map(a=>a??undefined));
     for(const k in w)if(k[0]!=='@'&&$(k)){if($(k).type==='checkbox')$(k).checked=w[k];else $(k).value=w[k]}if(d==='dPost'){radio('soort',w['@soort']);chips(w['@pot'])}
     for(const k in w)if(k[0]==='@')radio(k.slice(1),w[k]);if(d==='dPost')vorm();if(d==='dTaak')beurtvorm();if(d==='dPot'){potlabel();tint(d,kl(radio('kleur')))}if(d==='dDoel')tint(d,kl(radio('dkleur')))}
@@ -796,7 +847,7 @@ async function start(d){
   else{
     const t=setTimeout(()=>note('Verbinden duurt langer dan normaal…'),10000);
     const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);clearTimeout(t);note('');
-    const nee=t=>{blok=true;$('kop').innerHTML=`<p class="stil">${t}</p>`;render()};
+    const nee=t=>{blok=t;render()};
     if(!db)return nee('Log in bij Claude om dit huishoudboekje te openen.');
     users=u;if(u){me=await u.id();if(await u.can('data.write')===false)return nee('Je bent nog geen bewerker van dit boekje. Vraag de eigenaar om je de rol Editor (Bewerker) te geven en open de app opnieuw.')}
     store=gedeeld(db);

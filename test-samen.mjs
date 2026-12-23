@@ -13,22 +13,25 @@ async function open(uid){
     const db={collection:c=>q(c),doc:p=>({set:d=>schrijfDb(p,JSON.parse(JSON.stringify(d))),delete:()=>schrijfDb(p,null)})};
     const user={id:async()=>uid,can:async()=>true,profiles:async i=>Object.fromEntries(i.map(x=>[x,{name:'Account '+x}]))};
     window.claude={use:async n=>n==='db'?db:n==='user'?user:null}},[uid,{...D}]);
-  await p.goto(new URL('index.html',import.meta.url).href);pages.push(p);await p.waitForSelector('#menu .breed');return p;
+  await p.goto(new URL('index.html',import.meta.url).href);pages.push(p);await p.waitForSelector('#keuze button');return p;
 }
 const dicht=(p,d)=>p.waitForSelector(d,{state:'hidden'}),has=(p,s,t)=>p.waitForFunction(([s,t])=>document.querySelector(s)?.innerText.replace(/\s+/g,' ').includes(t),[s,t]).catch(async()=>assert.fail(`${s} mist "${t}": ${await p.innerText(s)}`));
 const kies=(p,n,v)=>p.locator(`label:has([name=${n}][value="${v}"])`).click(),shot=(p,n)=>shots&&p.screenshot({path:`${shots}/${n}.png`});
 
 const sam=await open('u1');
-await has(sam,'#lijst','Wie ben jij?');await sam.click('[data-nieuwik]');await sam.fill('#lnaam','Sam');await sam.click('#fLid .vol');await dicht(sam,'#dLid');
-assert.equal(await sam.locator('.welkom').count(),0);
+assert.ok(await sam.evaluate(()=>document.querySelector('#app').inert));
+await sam.fill('#inaam','Sam');await shot(sam,'inlog2');await sam.fill('#ihuis','Thuis');await sam.click('#fIn .vol');await dicht(sam,'#inlog');assert.ok(!await sam.evaluate(()=>document.querySelector('#app').inert));await has(sam,'#menu','Thuis');
 await sam.click('#menu [data-ga=samen]');await sam.click('[data-huis]');await sam.fill('#hnaam','Familie <De Vries>');await sam.click('#fHuis .vol');await dicht(sam,'#dHuis');await has(sam,'#titel','Familie <De Vries>');
 for(const n of ['Noor','Finn']){await sam.click('#plus');await sam.fill('#lnaam',n);await sam.click('#fLid .vol');await dicht(sam,'#dLid')}
 await has(sam,'#inhoud','Sam (jij)');await has(sam,'#inhoud','Nog niet gekoppeld');await shot(sam,'huis');
 
 // Noor opent de uitnodiging en kiest zichzelf
-const noor=await open('u2');await has(noor,'#lijst','Welkom bij Familie <De Vries>');await shot(noor,'welkom');
+const noor=await open('u2');await has(noor,'#gtitel','Welkom bij Familie <De Vries>');await shot(noor,'welkom');
 assert.equal(await noor.locator('[data-benik]').count(),2); // Sam is al bezet
-await noor.locator('[data-benik]',{hasText:'Noor'}).click();await has(noor,'#toast','Hoi Noor');await noor.waitForSelector('.welkom',{state:'detached'});
+await noor.click('#ander');await noor.fill('#inaam','Toch niet');await noor.click('#terugkies');
+await noor.locator('[data-benik]',{hasText:'Noor'}).click();await has(noor,'#gtitel','Hoi Noor');await dicht(noor,'#inlog');
+// uitloggen en weer verder, zonder dat de koppeling verdwijnt
+await noor.click('#menu [data-ga=samen]');await noor.locator('.lid',{hasText:'Noor'}).click();assert.ok(!await noor.isVisible('#lidweg'));await noor.click('#uitlog');await noor.waitForSelector('#verder');await noor.click('#verder');await dicht(noor,'#inlog');
 assert.equal(Object.values(D).find(x=>x.naam==='Noor').uid,'u2');
 
 // Sam geeft taken; Noor ziet ze meteen
