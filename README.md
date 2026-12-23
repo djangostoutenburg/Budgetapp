@@ -1,14 +1,14 @@
 # Huishoudboekje
 
-Een gedeeld huishoudboekje: zelfgemaakte categorieën, posten die per dag, week, maand, kwartaal of jaar terugkomen, een kasboek, kalender, spaardoelen, potjes, een jaaroverzicht en taken in huis per persoon.
+Een gedeeld huishoudboekje: zelfgemaakte categorieën, posten die per dag, week, maand, kwartaal of jaar terugkomen, een kasboek, kalender, spaardoelen, potjes, schulden, een boodschappenlijst, maandafsluiting, kosten verrekenen, bankafschriften inlezen, reservekopie en Excel, een jaaroverzicht en taken in huis per persoon.
 
 De hele app zit in `public/index.html`, zonder bouwstap.
 
-- **Als Claude-artifact**: gegevens staan in de gedeelde database van het artifact (`db`) en lopen live gelijk bij iedereen. Benodigde capabilities: `db` (regel: lezen en schrijven vanaf `interact`), `user` met scope `profile`, en `ui` met `claims: "all"`.
+- **Als Claude-artifact**: gegevens staan in de gedeelde database van het artifact (`db`) en lopen live gelijk bij iedereen. Benodigde capabilities: `db` (regel: lezen en schrijven vanaf `interact`), `user` met scope `profile`, `ui` met `claims: "all"`, en `downloads`.
 - **Op een eigen webadres (Firebase)**: `public/firebase.js` regelt accounts met e-mail en wachtwoord, huishoudens en Firestore. `firestore.rules` bepaalt wie wat mag: alleen leden van een huishouden zien de gegevens, en lid word je met een uitnodigingslink die een week werkt.
 - **Los geopend in een browser**: gegevens blijven in `localStorage` van die browser en worden niet gedeeld.
 
-Bedragen worden opgeslagen in hele centen. Tests: `node test.mjs`, `node test-samen.mjs`, `node test-loon.mjs`, `node test-vooruit.mjs`, `node test-vanaf.mjs`, `node test-sparen.mjs`, `node test-potjes.mjs` en `node test-perweek.mjs` (vereist Playwright).
+Bedragen worden opgeslagen in hele centen. Tests: `node test.mjs`, `node test-samen.mjs`, `node test-loon.mjs`, `node test-vooruit.mjs`, `node test-vanaf.mjs`, `node test-sparen.mjs`, `node test-potjes.mjs`, `node test-perweek.mjs`, `node test-samenleven.mjs` en `node test-bestanden.mjs` (vereist Playwright).
 
 ## Online zetten
 

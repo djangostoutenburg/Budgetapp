@@ -49,6 +49,11 @@ for(const f of ["F.updateDoc(d(),{maker:uid})","F.updateDoc(d(),{code:'b'.repeat
 // de vreemde begint zelf; de uitnodiging vraagt daarna of hij wil overstappen
 await vreemd.click('#begin');await naam(vreemd,'Xander','Elders');await vreemd.goto(URL_+'#mee-'+hid+'-'+code);await has(vreemd,'#gtitel','Overstappen');await vreemd.click('#blijf');await dicht(vreemd,'#inlog');await has(vreemd,'#menu','Elders');
 
+// een boodschap van Noor staat meteen bij Sam, en de kopie bevat alles
+for(const x of [noor,sam])await x.evaluate(()=>location.hash='lijst');await noor.fill('#lwat','Melk');await noor.press('#lwat','Enter');await has(sam,'#inhoud','Melk');
+await sam.evaluate(()=>location.hash='gegevens');{const[dl]=await Promise.all([sam.waitForEvent('download'),sam.click('[data-haal=kopie]')]),k=JSON.parse(readFileSync(await dl.path(),'utf8')).docs;assert.ok(Object.values(k).some(x=>x.wat==='Melk')&&Object.keys(k).some(x=>x.startsWith('posten/'))&&Object.keys(k).some(x=>x.startsWith('leden/')))}
+for(const x of [noor,sam])await x.evaluate(()=>location.hash='');
+
 // Noor kan Sam niet verwijderen; Sam haalt Noor weg en de oude link werkt dan ook niet meer
 await samen(noor);await noor.locator('.lid',{hasText:'Sam'}).click();assert.ok(!await noor.isVisible('#lidweg'));
 await samen(sam);await sam.locator('.lid',{hasText:'Noor'}).click();await sam.click('#lidweg');await dicht(sam,'#dLid');
