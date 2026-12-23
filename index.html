@@ -1,22 +1,28 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="nl" style="background:#0a0b0e">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0b0e">
 <title>Huishoudboekje</title>
 <meta name="claude:search" content="Een gedeeld huishoudboekje voor het gezin, als app: je maakt zelf categorieën voor uitgaven en inkomen en legt vast wat per dag, week, maand, kwartaal of jaar terugkomt. Zwart met felgroen: een grote ring toont wat er deze maand over is, daaronder een lijst categorieën met voortgangsbalkjes. Met kasboek, kalender, vaste posten, spaardoelen en jaaroverzicht. Ook wel: household budget, expense tracker, kasboek.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0a0b0e;--ink:#f4f5f7;--soft:#9a9fab;--line:#23262d;--field:#15171c;--op:#20232a;--a:#c8f560;--red:#ff8a78;--veer:cubic-bezier(.2,.9,.25,1)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{height:100%}html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Manrope,-apple-system,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Manrope,-apple-system,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}h2{font-size:31px;font-weight:700;line-height:1.1;letter-spacing:-.04em;overflow-wrap:anywhere}h3{font-size:19px;font-weight:700;letter-spacing:-.025em}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;min-height:44px;text-align:left;transition:scale .25s var(--veer),background .2s}button:active{scale:.97}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 #note{background:var(--field);color:var(--soft);padding:9px 20px;font-size:14px;text-align:center}
 #kop,.in{padding-inline:20px}#kop{padding-top:14px;padding-bottom:24px}
+#app{flex:1;min-height:0;position:relative;background:var(--bg)}#app.los{transition:translate .45s var(--veer)}
+#laad{position:fixed;z-index:0;top:16px;left:50%;margin-left:-19px;width:38px;height:38px;opacity:0;pointer-events:none}.laad{stroke:#23262d;stroke-width:3.2;width:100%;height:100%}.laad .b{stroke:var(--a)}
+#laad.bezig,.wacht{animation:draai .8s linear infinite}@keyframes draai{to{rotate:360deg}}
+.wacht{width:46px;height:46px;margin:34vh auto 18px}.wacht+p{text-align:center;color:var(--soft)}
 .maand{display:flex;align-items:center;justify-content:space-between}
 .maand button{min-width:44px;display:grid;place-items:center;border-radius:50%;background:var(--field)}.maand .kies{font-weight:700;padding:0 18px;border-radius:22px;background:none}
 .kies::first-letter{text-transform:uppercase}.maand svg{width:19px;height:19px}
@@ -80,12 +86,11 @@ input,select{width:100%;height:52px;padding:0 16px;border:0;border-radius:18px;b
 ::view-transition-group(scherm){animation-duration:.42s;animation-timing-function:var(--veer);overflow:clip;border-radius:28px}
 ::view-transition-old(scherm),::view-transition-new(scherm){height:100%;object-fit:cover;object-position:top;animation-duration:.24s}
 @media(min-width:900px){
-body{display:flex;flex-direction:column;overflow:hidden}
-#app{flex:1;min-height:0;display:grid;grid-template-columns:440px minmax(0,1fr)}
-#links,#lijst,#scherm{overflow:auto;scrollbar-width:none;min-height:0}#lijst{padding:26px max(14px,calc((100% - 780px)/2)) 40px}#scherm{padding-block:26px 40px}
+#app{display:grid;grid-template-columns:440px minmax(0,1fr)}
+#links,#lijst,#scherm{overflow:auto;overscroll-behavior:none;scrollbar-width:none;min-height:0}#lijst{padding:26px max(14px,calc((100% - 780px)/2)) 40px}#scherm{padding-block:26px 40px}
 #plus{right:auto;width:412px}#links,#lijst,#scherm{border-right:1px solid var(--line)}.in{padding-inline:max(28px,calc((100% - 720px)/2))}.strook em{font-size:18px}.strook b{font-size:20px}.strook{padding-block:16px}#inhoud>.stroken{margin-inline:max(14px,calc((100% - 760px)/2))}}
-@media(max-width:899px){#links{display:contents}#app{display:flex;flex-direction:column;min-height:100%;overflow-x:clip}#kop{order:1}#lijst{order:2}#menu{order:3}
-#app.open>#links>*,#app.open>#lijst{display:none}#scherm{order:4;flex:1}}
+@media(max-width:899px){#links{display:contents}#app{display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none}#kop,#lijst,#menu,#scherm{flex-shrink:0}#kop{order:1}#lijst{order:2}#menu{order:3}
+#app.open>#links>*,#app.open>#lijst{display:none}#scherm{order:4;flex-grow:1}}
 dialog{border:0;padding:0;color:var(--ink);background:var(--field);width:min(480px,100%);max-height:min(94dvh,860px);border-radius:32px;overflow:auto;scroll-padding-bottom:90px;scrollbar-width:none;translate:0 40px;opacity:0;transition:translate .42s var(--veer),opacity .2s,display .3s allow-discrete,overlay .3s allow-discrete}
 dialog[open]{translate:0 0;opacity:1}@starting-style{dialog[open]{translate:0 40px;opacity:0}}
 dialog::backdrop{background:#0000;transition:background .3s,display .3s allow-discrete,overlay .3s allow-discrete}dialog[open]::backdrop{background:#000000b8}@starting-style{dialog[open]::backdrop{background:#0000}}
@@ -110,14 +115,15 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
 .err{color:var(--red);font-weight:600}.err:empty{display:none}
 #toast{position:fixed;z-index:5;left:14px;bottom:92px;width:fit-content;max-width:calc(100% - 28px);background:#2c3038;border-radius:22px;padding:4px 20px;display:flex;align-items:center;gap:16px;min-height:54px;font-weight:600;box-shadow:0 12px 30px #000;animation:op .4s var(--veer)}#toast button{font-weight:700;color:var(--a)}
 @keyframes op{from{translate:0 30px;opacity:0}}
-@media(prefers-reduced-motion:reduce){*,::backdrop,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,::backdrop,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){transition:none!important;animation:none!important}#laad.bezig,.wacht{animation:draai 1.6s linear infinite!important}}
 </style>
 </head>
 <body>
 <div id="note" role="status" hidden></div>
+<div id="laad" role="status"><svg class="laad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle class="b" cx="12" cy="12" r="9.5" pathLength="100" stroke-dasharray="28 100" transform="rotate(-90 12 12)"/></svg></div>
 <div id="app">
   <div id="links">
-    <section id="kop" aria-label="Deze maand"></section>
+    <section id="kop" aria-label="Deze maand"><div class="wacht"><svg class="laad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle class="b" cx="12" cy="12" r="9.5" pathLength="100" stroke-dasharray="28 100" transform="rotate(-90 12 12)"/></svg></div><p>Je boekje wordt geopend</p></section>
     <section id="menu" aria-label="Meer"></section>
   </div>
   <section id="lijst" aria-label="Categorieën"></section>
@@ -200,7 +206,7 @@ const ICOON={
   schild:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
   telefoon:'M7 2h10v20H7zM11 18h2',
   vakantie:'M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v7a2 2 0 0 0 4 0',
-  cadeau:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S15 7 12 7',
+  cadeau:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 3 9.5 3S12 7 12 7s0-4 2.500-4S15 7 12 7',
   sparen:'M4 7h16v12H4zM4 7l11-4v4M15 13h2',
   werk:'M3 8h18v12H3zM9 8V4h6v4M3 13h18',
   munt:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9a4 4 0 1 0 0 6M7 11h5M7 13h5'};
@@ -257,13 +263,15 @@ function lokaal(){ // zonder Claude: bewaar in deze browser
   const K='huishoudboekje';let all={};try{all=JSON.parse(localStorage.getItem(K))||{}}catch{}
   const subs=new Set();
   const save=()=>{localStorage.setItem(K,JSON.stringify(all));subs.forEach(f=>f())};
-  return{set:async(p,d)=>{all[p]=d;save()},del:async p=>{delete all[p];save()},
+  return{ververs:async()=>{try{all=JSON.parse(localStorage.getItem(K))||{}}catch{}subs.forEach(f=>f())},set:async(p,d)=>{all[p]=d;save()},del:async p=>{delete all[p];save()},
     sub(col,y,cb){const f=()=>{const o={};for(const p in all)if(p.startsWith(col+'/')&&(!y||all[p].y===y))o[p.slice(col.length+1)]=all[p];cb(o,true)};subs.add(f);f();return()=>subs.delete(f)}};
 }
 function gedeeld(db){
-  return{set:(p,d)=>db.doc(p).set(d),del:p=>db.doc(p).delete(),
-    sub(col,y,cb,err){let q=db.collection(col);if(y)q=q.where('y','==',y);
-      return q.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o,!s.metadata.fromCache)},err)}};
+  const vraag=(col,y)=>{const q=db.collection(col);return y?q.where('y','==',y):q};
+  return{ververs:async()=>{const y=jaar,a=await Promise.all(COLS.map(c=>vraag(c,c==='posten'?y:0).get()));
+      a.forEach((s,i)=>{if(s.metadata.fromCache||COLS[i]==='posten'&&y!==jaar)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());S[COLS[i]]=o});haalNamen();render()},
+    set:(p,d)=>db.doc(p).set(d),del:p=>db.doc(p).delete(),
+    sub(col,y,cb,err){return vraag(col,y).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cb(o,!s.metadata.fromCache)},err)}};
 }
 function note(t){$('note').hidden=!t;$('note').textContent=t||''}
 const wacht={};
@@ -343,7 +351,7 @@ function strook(p){
 const groep=(a,f)=>{let d='',h='';for(const p of a){if(p.datum!==d){d=p.datum;const u=som(a.filter(x=>x.datum===d),'uit');h+=`<p class="dag">${dt(d,{weekday:'long',day:'numeric',month:'long'})}<span>${u?eur(u):''}</span></p>`}h+=f(p)}return h};
 function render(){
   const ok=kan();$('plus').hidden=!ok;$('plus').innerHTML=PLUS+(R==='sparen'?'Nieuw spaardoel':R.startsWith('doel-')?'Inleggen':'Bijschrijven');
-  if(!ok){if(!blok)$('kop').innerHTML='<p class="stil">Het boekje wordt geopend…</p>';$('menu').innerHTML=$('lijst').innerHTML='';$('scherm').hidden=true;$('app').classList.remove('open');return}
+  if(!ok){if(!blok)$('kop').innerHTML=`<div class="wacht">${$('laad').innerHTML}</div><p>Je boekje wordt geopend</p>`;$('menu').innerHTML=$('lijst').innerHTML='';$('scherm').hidden=true;$('app').classList.remove('open');return}
   thuis();scherm();
 }
 // wat er na elke dag over is; bekende posten van na vandaag staan gestippeld
@@ -603,13 +611,13 @@ $('inlegweg').onclick=async()=>{const id=inlegId,oud={...S.inleg[id]};if(await s
 
 /* ---- bediening ---- */
 function route(){const r=location.hash.slice(1);if(r===R)return;const oud=R;R=r;
-  const doe=()=>{render();scrollTo(0,R?0:thuisY);$('scherm').scrollTop=0},bij=k=>k&&document.querySelector(`#lijst [data-ga="${CSS.escape(k)}"],#menu [data-ga="${CSS.escape(k)}"]`);
+  const doe=()=>{render();$('app').scrollTop=R?0:thuisY;$('scherm').scrollTop=0},bij=k=>k&&document.querySelector(`#lijst [data-ga="${CSS.escape(k)}"],#menu [data-ga="${CSS.escape(k)}"]`);
   if(!document.startViewTransition||stilte.matches||document.hidden)return doe();
   const a=!oud&&bij(r);if(a)a.style.viewTransitionName='scherm'; // de aangetikte kaart groeit uit tot het scherm
   let b;const v=document.startViewTransition(()=>{if(a)a.style.viewTransitionName='';doe();if(!R&&(b=bij(oud)))b.style.viewTransitionName='scherm'});
   v.ready.catch(()=>{});v.finished.catch(()=>{}).finally(()=>{if(b)b.style.viewTransitionName=''})}
 let thuisY=0;
-function ga(r){if(!R)thuisY=scrollY;if(location.hash.slice(1)===r)return;location.hash=r;route()}
+function ga(r){if(!R)thuisY=$('app').scrollTop;if(location.hash.slice(1)===r)return;location.hash=r;route()}
 addEventListener('hashchange',route);
 function naar(m){M=m;volgJaar();render()}
 const stap=n=>naar(shift(M,R==='jaar'?n*12:n));
@@ -641,6 +649,23 @@ document.querySelectorAll('.greep').forEach(g=>{ // naar beneden trekken sluit h
 let tx,ty; // vegen: volgende of vorige maand
 $('app').addEventListener('touchstart',e=>{const t=e.touches[0];tx=e.touches.length===1&&!e.target.closest('.lijn')&&t.clientX>30&&t.clientX<innerWidth-30?t.clientX:null;ty=t.clientY},{passive:true});
 $('app').addEventListener('touchend',e=>{if(tx==null)return;const t=e.changedTouches[0],x=t.clientX-tx;if(Math.abs(x)>80&&Math.abs(t.clientY-ty)<45&&kan()&&!/^(sparen|samen|vast|doel)/.test(R))stap(x<0?1:-1)},{passive:true});
+
+/* ---- naar beneden trekken: verversen ---- */
+{
+  const A=$('app'),L=$('laad'),boog=L.querySelector('.b'),VOL=72;let x0,y0=null,trek=0,bezig=false;
+  const zet=d=>{A.style.translate=d?'0 '+d+'px':'';L.style.opacity=Math.min(1,d/50);boog.setAttribute('stroke-dasharray',Math.min(88,d/VOL*88)+' 100')};
+  const boven=e=>{for(let n=e.target;n&&n!==document.body;n=n.parentElement)if(n.scrollTop>0)return false;return true};
+  A.addEventListener('touchstart',e=>{y0=null;trek=0;if(bezig||e.touches.length!==1||!store||!boven(e))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  A.addEventListener('touchmove',e=>{if(y0===null)return;const t=e.touches[0],d=t.clientY-y0;
+    if(!trek&&(d<0||Math.abs(t.clientX-x0)>Math.abs(d))){if(Math.abs(d)+Math.abs(t.clientX-x0)>6)y0=null;return}
+    if(e.cancelable)e.preventDefault();if(d<6&&!trek)return;A.classList.remove('los');trek=Math.max(.1,130*(1-Math.exp(-d/190)));zet(trek)},{passive:false});
+  const klaar_=async()=>{if(y0===null||!trek)return;const door=trek>=VOL;y0=null;trek=0;A.classList.add('los');if(!door)return zet(0);
+    bezig=true;zet(VOL);boog.setAttribute('stroke-dasharray','28 100');L.classList.add('bezig');L.setAttribute('aria-label','Verversen');
+    let t;const op=new Promise((_,n)=>t=setTimeout(n,10000));
+    try{await Promise.all([Promise.race([store.ververs(),op]),new Promise(r=>setTimeout(r,700))])}catch{toast('Verversen lukte niet. Probeer het zo nog eens.')}
+    clearTimeout(t);bezig=false;L.classList.remove('bezig');L.removeAttribute('aria-label');zet(0)};
+  A.addEventListener('touchend',klaar_);A.addEventListener('touchcancel',()=>{if(trek){y0=null;trek=0;A.classList.add('los');zet(0)}});
+}
 
 /* ---- invoer bewaren als de pagina ververst ---- */
 let terug=null;

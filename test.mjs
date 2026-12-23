@@ -36,8 +36,8 @@ await p.click('#kop [data-kies]');await shot('maanden');await p.click('#ditmaand
 await has('#lijst','€ 51,50 over van € 90');await has('#lijst','€ 65 te veel');await has('#kop','€ 1.596,95');
 await wide();await shot('thuis');
 // grafiek aflopen: na 1 december is loon min huur en trein over
-{await p.locator('.lijn').scrollIntoViewIfNeeded();const b=await p.locator('.lijn').boundingBox();await p.mouse.move(b.x+b.width*11.6/31,b.y+30);await has('#punt','€ 1.997,60 over na za 12 dec');await p.mouse.move(5,5);assert.equal(await p.innerText('#punt'),'');await p.evaluate(()=>scrollTo(0,0))}
-if(shots){await p.evaluate(()=>scrollTo(0,99999));await shot('thuis2');await p.evaluate(()=>scrollTo(0,0))}
+{await p.locator('.lijn').scrollIntoViewIfNeeded();const b=await p.locator('.lijn').boundingBox();await p.mouse.move(b.x+b.width*11.6/31,b.y+30);await has('#punt','€ 1.997,60 over na za 12 dec');await p.mouse.move(5,5);assert.equal(await p.innerText('#punt'),'');await p.evaluate(()=>document.querySelector('#app').scrollTop=0)}
+if(shots){await p.evaluate(()=>document.querySelector('#app').scrollTop=99999);await shot('thuis2');await p.evaluate(()=>document.querySelector('#app').scrollTop=0)}
 await has('#menu','Koffie');
 const maandUit=async(m,wat)=>{await p.click('#smaand [data-kies]');while(+(await p.innerText('#jnr'))<+m.slice(0,4))await p.click('#jplus');while(+(await p.innerText('#jnr'))>+m.slice(0,4))await p.click('#jmin');await p.click(`#maanden [data-m="${m}"]`);await p.fill('#q',wat);return p.locator('#inhoud .rij').count()};
 await ga('boekje');
@@ -83,7 +83,7 @@ await p.setViewportSize({width:1280,height:860});await wide();await shot('breed'
 // gedeelde opslag, met een nagebootste Claude-database
 const mock=mag=>{
   const D={},L=new Set(),geel=()=>L.forEach(f=>f());window.D=D;window.geel=geel;
-  const q=(col,w)=>({where:(k,o,v)=>q(col,[k,v]),onSnapshot(cb){const f=()=>cb({metadata:{fromCache:false},docs:Object.keys(D).filter(p=>p.startsWith(col+'/')&&(!w||D[p][w[0]]===w[1])).map(p=>({id:p.split('/')[1],data:()=>Object.freeze(D[p])}))});L.add(f);setTimeout(f);return()=>L.delete(f)}});
+  const q=(col,w)=>({where:(k,o,v)=>q(col,[k,v]),async get(){window.gehaald=(window.gehaald||0)+1;return{metadata:{fromCache:false},docs:Object.keys(D).filter(p=>p.startsWith(col+'/')&&(!w||D[p][w[0]]===w[1])).map(p=>({id:p.split('/')[1],data:()=>D[p]}))}},onSnapshot(cb){const f=()=>cb({metadata:{fromCache:false},docs:Object.keys(D).filter(p=>p.startsWith(col+'/')&&(!w||D[p][w[0]]===w[1])).map(p=>({id:p.split('/')[1],data:()=>Object.freeze(D[p])}))});L.add(f);setTimeout(f);return()=>L.delete(f)}});
   const db={collection:c=>q(c),doc:p=>({set:async d=>{if(window.kapot)throw{code:'unavailable'};D[p]=d;geel()},delete:async()=>{delete D[p];geel()}})};
   const user={id:async()=>'u1',can:async()=>mag,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:i==='u1'?'Sam':'Noor'}]))};
   window.claude={use:async n=>n==='db'?db:user};
@@ -99,5 +99,18 @@ for(const mag of [true,false]){
   await g.click('#menu [data-ga=boekje]');await g.waitForSelector('.rij:has-text("Bakker"):has-text("Noor")');
   await g.evaluate(()=>window.kapot=true);await g.click('#plus');await g.fill('#bedrag','9');await g.click('#fPost .vol');
   await g.waitForSelector('text=Niet opgeslagen');assert.equal(await g.inputValue('#bedrag'),'9');
+}
+{ // naar beneden trekken: laadrondje, zwart, en verse gegevens
+  const k=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'nl-NL'}),g=await k.newPage();g.on('pageerror',e=>errs.push(e.message));
+  await g.route('https://fonts.g*/**',r=>r.abort());await g.addInitScript(mock,true);await g.goto(new URL('index.html',import.meta.url).href);await g.waitForSelector('.leeg');
+  const nu=await g.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')});
+  await g.evaluate(m=>{D['potjes/stil']={naam:'Stil erbij',kleur:1,van:m,t:1}},nu); // zonder melding: alleen verversen vindt dit
+  const cdp=await k.newCDPSession(g),tik=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:195,y}]});
+  const trek=async tot=>{await tik('touchStart',200);for(let y=220;y<=tot;y+=20)await tik('touchMove',y)};
+  await trek(240);await tik('touchEnd');await g.waitForTimeout(100);assert.equal(await g.evaluate(()=>window.gehaald),undefined); // te kort
+  await trek(440);assert.ok(await g.evaluate(()=>+document.querySelector('#laad').style.opacity===1));if(shots)await g.screenshot({path:shots+'/trek.png'});
+  await tik('touchEnd');await g.waitForSelector('#laad.bezig');await g.waitForSelector('.strook:has-text("Stil erbij")');await g.waitForSelector('#laad:not(.bezig)',{state:'attached'});
+  assert.equal(await g.evaluate(()=>document.querySelector('#app').style.translate),'');
+  for(const s of ['html','body'])assert.equal(await g.evaluate(s=>getComputedStyle(document.querySelector(s)).backgroundColor,s),'rgb(10, 11, 14)');
 }
 assert.deepEqual(errs,[]);await b.close();console.log('ok');
