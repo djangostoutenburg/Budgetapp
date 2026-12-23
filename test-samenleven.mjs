@@ -18,7 +18,7 @@ await naar('samen');for(const n of['Noor','Finn']){await p.click('#plus');await 
 // boodschappenlijst
 await naar('lijst');assert.ok(!await p.isVisible('#plus'));await p.fill('#lwat','Melk, 1,5 liter cola, Brood');await p.press('#lwat','Enter');await has('#inhoud','1,5 liter cola');assert.equal(await telt('huis/bs-'),3);
 await p.fill('#lwat','melk');await p.press('#lwat','Enter');await has('#toast','stond er al op');assert.equal(await telt('huis/bs-'),3);
-await p.fill('#lwat','half getypt');for(const n of['Melk','Brood'])await p.locator('.taak .open',{hasText:n}).click();await has('#inhoud','In de kar');assert.equal(await p.inputValue('#lwat'),'half getypt');await shot('x1');
+await p.fill('#lwat','half getypt');for(const n of['Melk','Brood'])await p.locator('#inhoud .taak',{hasText:n}).locator('.vink').click();await has('#inhoud','In de kar');assert.equal(await p.inputValue('#lwat'),'half getypt');await shot('x1');
 await p.click('#plus');assert.equal(await p.inputValue('#wat'),'Boodschappen');assert.ok(await p.locator('#chips label',{hasText:'Eten'}).locator('input').isChecked());await p.fill('#bedrag','320');await p.click('#fPost .vol');await dicht('#dPost');
 assert.equal(await telt('huis/bs-'),1);await has('#inhoud','cola');assert.ok(!(await p.innerText('#inhoud')).includes('Melk'));await p.locator('[data-lw]').click();await has('#inhoud','leeg');await p.click('#toast button');await has('#inhoud','cola');
 await terug();await has('#menu','1 ding te halen');
