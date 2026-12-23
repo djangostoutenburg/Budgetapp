@@ -201,6 +201,10 @@ form .acties:not(#weg){position:sticky;bottom:0;background:var(--field);padding:
   <label>Waar spaar je voor?<input id="dnaam" maxlength="40" autocomplete="off"></label>
   <label class="mid">Hoeveel heb je nodig, in euro<input class="bedrag" id="dbedrag" inputmode="decimal" autocomplete="off" placeholder="0,00"></label></div>
   <label>Wanneer moet het er zijn? (mag leeg)<input type="date" id="ddatum"></label>
+  <label>Vast bedrag per maand inleggen (mag leeg)<input id="sbedrag" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+  <div id="splan" style="display:grid;gap:inherit"><div class="lab"><div class="kopmnd">In welke maanden?<button type="button" class="link" id="smndal"></button></div><div class="vier zes" id="smnds"></div><p class="zacht" id="smndtip" style="font-weight:400"></p></div>
+  <label>Op welke dag leg je het in?<select id="sdag"></select></label>
+  <label>Vanaf welke maand?<select id="svan"></select></label></div>
   <div class="lab">Kleur<div class="chips tek verf" id="dkleuren"></div></div>
   <p class="err" id="eDoel" role="alert"></p>
   <div class="acties" style="margin:0"><button class="vol" style="flex:1">Opslaan</button><button type="button" class="licht" data-dicht>Sluit</button></div>
@@ -393,8 +397,22 @@ const noem=u=>u?leden().find(l=>l.uid===u)?.naam||namen[u]||'':'';
 const nu=()=>today().slice(0,7);
 // telt mee in het maandtotaal: loopt aan het eind van maand m (een oud en een nieuw bedrag tellen zo nooit allebei)
 const loopt=(v,m)=>{const n=norm(v),z=m+'-'+pad(last(m));return n.start<=z&&(!n.eind||n.eind>=z)};
-const spaar=m=>Object.values(S.inleg).reduce((t,i)=>t+(i.datum.startsWith(m)?i.c:0),0);
-const gespaard=id=>Object.values(S.inleg).reduce((t,i)=>t+(i.doel===id?i.c:0),0);
+/* sparen: losse inleg heeft een datum; vaste inleg heeft per/start/dag en telt mee zodra de dag er is */
+function keren(v,tot){const uit=[];for(let m=v.start.slice(0,7);m<=tot.slice(0,7);m=shift(m,1))uit.push(...keer(v,m).filter(d=>d<=tot));return uit}
+const spaarin=(m,f=()=>true)=>Object.values(S.inleg).filter(f).reduce((t,i)=>t+(i.per?i.c*keer(i,m).length:i.datum.startsWith(m)?i.c:0),0);
+const spaar=m=>spaarin(m);
+const gespaard=(id,l=S.inleg)=>Object.values(l).reduce((t,i)=>t+(i.doel!==id?0:i.per?i.c*keren(i,today()).length:i.c),0);
+const looptnog=v=>v.per&&!v.af&&(!v.eind||v.eind>=today());
+const spaarplan=(id,l=S.inleg)=>vals(l).filter(v=>v.doel===id&&looptnog(v)).sort((a,b)=>b.start.localeCompare(a.start))[0];
+// vaste inleg stopt vanzelf als het doel gehaald is: na elke wijziging opnieuw uitgerekend
+function totdoel(id,c,taken){
+  const l={...S.inleg};for(const[p,d]of taken)if(p.startsWith('inleg/')){if(d)l[p.slice(6)]=d;else delete l[p.slice(6)]}
+  const p=spaarplan(id,l);if(!p)return taken;const {id:pid,eind,...n}=p;let g=gespaard(id,l);
+  if(g>=c)n.eind=today();
+  else for(let m=[p.start.slice(0,7),nu()].sort().pop(),k=0;k<1200&&!n.eind;k++,m=shift(m,1))for(const d of keer(n,m))if(d>today()&&!n.eind){g+=p.c;if(g>=c)n.eind=d}
+  if(n.eind===eind)return taken;
+  return[...taken.filter(([q])=>q!=='inleg/'+pid),['inleg/'+pid,n.eind&&n.eind<n.start?null:n]];
+}
 
 /* ---- tekenen ---- */
 let R='',dag=null,wil=null;
@@ -430,7 +448,7 @@ let lijn=[];
 function grafiek(s,inkomst,sp){
   if(!s.ps.length&&!sp){lijn=[];return''}
   const n=last(M),af=Array(n+1).fill(0);for(const p of s.ps)if(p.soort==='uit')af[+p.datum.slice(8)]+=p.c;
-  for(const i of Object.values(S.inleg))if(i.datum.startsWith(M))af[+i.datum.slice(8)]+=i.c;
+  for(const i of Object.values(S.inleg))for(const d of i.per?keer(i,M):i.datum.startsWith(M)?[i.datum]:[])af[+d.slice(8)]+=i.c;
   let x=inkomst;lijn=af.map(c=>x-=c);
   const hi=Math.max(...lijn),lo=Math.min(0,...lijn),X=i=>i/n*100,Y=c=>8+(1-(c-lo)/(hi-lo||1))*122;lijn.y=Y;
   const nuD=M===nu()?+today().slice(8):M<nu()?n:0,pad_=(a,b)=>{let d='M'+X(a)+' '+Y(lijn[a]);for(let i=a+1;i<=b;i++)d+='H'+X(i)+'V'+Y(lijn[i]);return d};lijn.nu=nuD;
@@ -465,7 +483,7 @@ function thuis(){
   const vrij=inkomst-s.bud-sp;
   const anders=vorig!==over;
   $('kop').innerHTML=maandnav(mnaam(M))+ring(over<0?1:inkomst?over/inkomst:0,over<0?'#ff8a78':ACCENT,over<0?'Tekort':'Over',Math.abs(over),zin,anders?'vers':'');
-  const feiten=[['Binnen',kort(s.in)],!heen&&s.verwacht>s.in&&['Nog verwacht',kort(s.verwacht-s.in)],['Uitgegeven',kort(s.uit)],sp&&['Gespaard',kort(sp)],s.bud&&[vrij<0?'Te veel verdeeld':'Nog niet verdeeld',kort(Math.abs(vrij))]].filter(Boolean).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  const feiten=[['Binnen',kort(s.in)],!heen&&s.verwacht>s.in&&['Nog verwacht',kort(s.verwacht-s.in)],['Uitgegeven',kort(s.uit)],sp&&[heen?'Gespaard':'Sparen',kort(sp)],s.bud&&[vrij<0?'Te veel verdeeld':'Nog niet verdeeld',kort(Math.abs(vrij))]].filter(Boolean).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   const leeg=(k,c,t)=>`<button class="strook leeg" data-nieuw="${k}" style="--c:${KLEUR[c]};"><em>${t}</em>${PLUS}</button>`;
   const blokje=(k,t,a,l)=>{return a.length?`<div class="tussen"><h3>${t}</h3><button data-nieuw="${k}" aria-label="Nieuwe categorie">${PLUS}Categorie</button></div><div class="stroken">${a.map(p=>strook(p)).join('')}</div>`:l};
   const kaal=!s.uitc.length&&!s.inc.length;
@@ -522,14 +540,15 @@ function blik(m){
 }
 function vooruit(){
   const b=blik(M),l=[...Array(12)].map((_,i)=>blik(shift(M,i))),top=Math.max(1,...l.flatMap(x=>[x.erin,x.eruit])),tot=l.reduce((t,x)=>t+x.over,0),heen=M<nu();
-  const feit=[['Verwacht inkomen',b.erin],[heen?'Uitgegeven':'Al uitgegeven',b.al],b.later&&['Nog te betalen',b.later],b.ruimte&&['Nog open in budgetten',b.ruimte],b.sp&&['Gespaard',b.sp]].filter(Boolean);
+  const feit=[['Verwacht inkomen',b.erin],[heen?'Uitgegeven':'Al uitgegeven',b.al],b.later&&['Nog te betalen',b.later],b.ruimte&&['Nog open in budgetten',b.ruimte],b.sp&&[heen?'Gespaard':'Sparen',b.sp]].filter(Boolean);
   return`<div class="in">${ring(b.over<0?1:b.erin?b.over/b.erin:0,b.over<0?'#ff8a78':SK.vooruit,b.over<0?'Tekort':heen?'Overgehouden':'Je houdt over',Math.abs(b.over),`${kort(b.eruit)} ${heen?'':'verwachte '}kosten`)}
   <p class="uitleg">${heen?'Deze maand is voorbij.':'Als je al je budgetten helemaal opmaakt.'}</p>
   <div class="kaart"><dl class="feit" style="margin:0">${feit.map(([a,c])=>`<div><dt>${a}</dt><dd>${kort(c)}</dd></div>`).join('')}</dl></div>
   ${b.straks.length?`<p class="dag" style="font-size:20px">Nog te betalen<span>${kort(b.later)}</span></p>${b.straks.map(p=>rij(p,true)).join('')}`:''}
   ${b.open.length?`<p class="dag" style="font-size:20px">Nog open in budgetten<span>${kort(b.ruimte)}</span></p>${b.open.map(p=>`<button class="rij met" data-ga="cat-${esc(p.id)}" style="--c:${kl(p.kleur)}"><i>${svg(p.icoon)}</i><span>${esc(p.naam)}<small>van ${kort(p.b)}</small></span><b>${kort(p.rest)}</b></button>`).join('')}`:''}
-  <p class="dag" style="font-size:20px">12 maanden vooruit<span class="${tot<0?'min':''}">${tot<0?'tekort ':'over '}${kort(Math.abs(tot))}</span></p><p class="zacht">Groen komt erin, oranje gaat eruit. Rechts wat je overhoudt.</p>
-  ${l.map(x=>`<button class="jr" data-m="${x.m}" aria-label="${dt(x.m,{month:'long',year:'numeric'})}, over ${kort(x.over)}"><span>${dt(x.m,{month:'short'})}</span><span><i style="--c:#c8f560;width:${x.erin/top*100}%"></i><i style="--c:#ff9a7a;width:${x.eruit/top*100}%"></i></span><b class="${x.over<0?'min':''}">${kort(x.over)}</b></button>`).join('')}</div>`;
+  ${b.sp?`<p class="dag" style="font-size:20px">Sparen<span>${kort(b.sp)}</span></p>${vals(S.doelen).map(d=>({d,c:spaarin(M,i=>i.doel===d.id)})).filter(x=>x.c).map(({d,c})=>`<button class="rij met" data-ga="doel-${esc(d.id)}" style="--c:${kl(d.kleur)}"><i>${svg('sparen')}</i><span>${esc(d.naam)}<small>spaardoel</small></span><b>${kort(c)}</b></button>`).join('')}`:''}
+  <p class="dag" style="font-size:20px">12 maanden vooruit<span class="${tot<0?'min':''}">${tot<0?'tekort ':'over '}${kort(Math.abs(tot))}</span></p><p class="zacht">Groen komt erin, oranje gaat eruit${l.some(x=>x.sp>0)?', blauwgroen spaar je':''}. Rechts wat je overhoudt.</p>
+  ${l.map(x=>`<button class="jr" data-m="${x.m}" aria-label="${dt(x.m,{month:'long',year:'numeric'})}, over ${kort(x.over)}"><span>${dt(x.m,{month:'short'})}</span><span><i style="--c:#c8f560;width:${x.erin/top*100}%"></i><i style="--c:#ff9a7a;width:${x.eruit/top*100}%"></i>${x.sp>0?`<i style="--c:#5fe3c0;width:${Math.min(100,x.sp/top*100)}%"></i>`:''}</span><b class="${x.over<0?'min':''}">${kort(x.over)}</b></button>`).join('')}</div>`;
 }
 function vast(){
   const t=M===nu()?today():M+'-01';
@@ -551,15 +570,19 @@ function categorie(id){
 function sparen(){
   const a=vals(S.doelen).sort((x,y)=>(x.t||0)-(y.t||0));
   return`<div class="in"><p class="zacht">${a.length?'Wat je inlegt, gaat af van wat je deze maand over hebt.':'Zet geld opzij voor iets waar je naar uitkijkt.'}</p></div><div class="stroken" style="margin-top:16px">${a.map(d=>{const g=gespaard(d.id);
-return regel('doel-'+d.id,{...d,icoon:'sparen'},Math.max(0,Math.min(100,g/d.c*100)),[kort(g),'van '+kort(d.c)])}).join('')}<button class="strook leeg" data-doel style="--c:${KLEUR[4]};"><em>${a.length?'Nieuw spaardoel':'Maak je eerste spaardoel'}</em>${PLUS}</button></div>`;
+return regel('doel-'+d.id,{...d,icoon:'sparen'},Math.max(0,Math.min(100,g/d.c*100)),[kort(g),spaarplan(d.id)?kort(spaarplan(d.id).c)+' p.m.':'van '+kort(d.c)])}).join('')}<button class="strook leeg" data-doel style="--c:${KLEUR[4]};"><em>${a.length?'Nieuw spaardoel':'Maak je eerste spaardoel'}</em>${PLUS}</button></div>`;
 }
 function doel(id){
-  const d=S.doelen[id],g=gespaard(id),nog=d.c-g,a=vals(S.inleg).filter(i=>i.doel===id).sort(nieuwst);
+  const d=S.doelen[id],g=gespaard(id),nog=d.c-g,p=spaarplan(id),a=vals(S.inleg).filter(i=>i.doel===id).flatMap(i=>i.per?keren(i,today()).map(datum=>({...i,datum,vanzelf:true})):[i]).sort(nieuwst);
   let zin=nog<=0?'Het doel is gehaald.':`Nog ${kort(nog)} te gaan`;
-  if(nog>0&&d.datum){const n=mi(d.datum)-mi(today());zin+=n>0?`. Leg ${kort(Math.ceil(nog/n/100)*100)} per maand in, dan ben je er in ${dt(d.datum,{month:'long',year:'numeric'})}.`:`. De streefdatum was ${dt(d.datum,{day:'numeric',month:'long'})}.`}
+  const n=d.datum?mi(d.datum)-mi(today()):0,laat=p&&d.datum&&(!p.eind||p.eind>d.datum);
+  if(nog>0&&p&&p.eind)zin+=`. Zo ben je er in ${dt(p.eind,{month:'long',year:'numeric'})}.`;
+  if(nog>0&&d.datum&&(!p||laat))zin+=(zin.endsWith('.')?' ':'. ')+(n>0?`${p?'Voor '+dt(d.datum,{month:'long',year:'numeric'})+' is':'Leg'} ${kort(Math.ceil(nog/n/100)*100)} per maand ${p?'nodig.':`in, dan ben je er in ${dt(d.datum,{month:'long',year:'numeric'})}.`}`:`De streefdatum was ${dt(d.datum,{day:'numeric',month:'long'})}.`);
+  const v=p&&volgende(p,vandn(dn(today())+1));
   return`<div class="in">${ring(g/d.c,kl(d.kleur),'Gespaard',g,'van '+kort(d.c))}<p class="uitleg">${zin}</p>
   <div class="acties mid"><button class="licht" data-doelwijzig>Doel wijzigen</button></div>
-  ${a.map(i=>`<button class="rij" data-ink="${esc(i.id)}"><span>${dt(i.datum,{day:'numeric',month:'long',year:'numeric'})}<small>${esc(noem(i.door)||(i.c<0?'Eraf gehaald':'Ingelegd'))}</small></span><b>${i.c<0?'':'+ '}${eur(i.c)}</b></button>`).join('')||'<p class="stil">Nog niets ingelegd.</p>'}</div>`;
+  <button class="rij met" data-doelwijzig style="--c:${kl(d.kleur)};margin-top:14px"><i>${svg('sparen')}</i><span>Vaste inleg<small>${p?hoevaak(p)+(v?', komt '+wanneer(v):''):'Leg vanzelf een bedrag per maand in'}</small></span><b>${p?eur(p.c):'Instellen'}</b></button>
+  ${a.map(i=>`<button class="rij" ${i.vanzelf?'data-doelwijzig':`data-ink="${esc(i.id)}"`}><span>${dt(i.datum,{day:'numeric',month:'long',year:'numeric'})}<small>${i.vanzelf?'Vaste inleg':esc(noem(i.door)||(i.c<0?'Eraf gehaald':'Ingelegd'))}</small></span><b>${i.c<0?'':'+ '}${eur(i.c)}</b></button>`).join('')||'<p class="stil">Nog niets ingelegd.</p>'}</div>`;
 }
 function jaarbeeld(){
   const y=M.slice(0,4),ms=[...Array(12)].map((_,i)=>y+'-'+pad(i+1)).filter(m=>m<=nu()).map(m=>({m,sp:spaar(m),...stand(m)})).filter(s=>s.ps.length||s.sp);
@@ -623,8 +646,8 @@ async function bewaar(form,err,taken,na){
 
 /* ---- vaste dag, zoals de dag waarop je salaris komt ---- */
 const DAGEN=[...Array(31)].map((_,i)=>`<option value="${i+1}">${i<30?'De '+(i+1)+'e':'De laatste dag van de maand'}</option>`).join('');
-$('dagin').innerHTML=DAGEN;$('pdag').innerHTML='<option value="">Geen vaste dag</option>'+DAGEN;
-for(const p of['mnd','pmnd'])$(p+'s').innerHTML=MND.map((n,i)=>`<label class="pick"><input type="checkbox" id="${p}${i+1}"><span>${n}</span></label>`).join('');
+$('dagin').innerHTML=$('sdag').innerHTML=DAGEN;$('pdag').innerHTML='<option value="">Geen vaste dag</option>'+DAGEN;
+for(const p of['mnd','pmnd','smnd'])$(p+'s').innerHTML=MND.map((n,i)=>`<label class="pick"><input type="checkbox" id="${p}${i+1}"><span>${n}</span></label>`).join('');
 const mnden=(p,a)=>{const l=MND.map((_,i)=>$(p+(i+1)));if(a)l.forEach((e,i)=>e.checked=a.includes(i+1));return l.flatMap((e,i)=>e.checked?i+1:[])};
 const vraagdag=s=>s==='in'?'Op welke dag krijg je het?':'Op welke dag betaal je het?';
 const ALLE=MND.map((_,i)=>i+1);
@@ -768,14 +791,35 @@ $('potweg').onclick=async()=>{const id=potId,oud={...S.potjes[id]};
   if(await schrijf([['potjes/'+id,{...oud,tot:shift(potM,-1)}],...vs.flatMap(v=>stop(v.id,potM+'-01'))])){$('dPot').close();ga('');toast(oud.naam+' verwijderd',()=>schrijf(terug))}};
 
 /* ---- sparen ---- */
-let doelId=null,inlegId=null;
+let doelId=null,inlegId=null,svan0='';
+function planvorm(){$('splan').hidden=!centen($('sbedrag').value);mndtip('smnd',$('svan').value)}
+// nieuwe vaste inleg: is de dag deze maand al geweest, begin dan volgende maand
+function planstart(){if(svan0&&$('svan').value===svan0)$('svan').value=svan0=opdag(nu(),+$('sdag').value)<today()?shift(nu(),1):nu()}
+$('sbedrag').oninput=$('svan').onchange=planvorm;$('sdag').onchange=()=>{planstart();planvorm()};
+$('smndal').onclick=()=>{mnden('smnd',mnden('smnd').length===12?[]:ALLE);planvorm()};
+$('smnds').onchange=e=>{const k=eerder(e.target,$('svan').value);if(k&&opdag(k,+$('sdag').value)>=today())$('svan').value=k;planvorm()};
+function plantaken(id,c,mnd,dag,m){ // c 0: geen vaste inleg meer; m: vanaf deze maand
+  const v=spaarplan(id),per=mnd.length===12?'maand':'kies',weg=(x,d)=>{const{id:i,...r}=x;return['inleg/'+i,x.start>d?null:{...r,eind:d,af:true}]};
+  if(!c)return v?[weg(v,today())]:[];
+  const n={doel:id,c,per,dag,door:v?.door??me,t:v?.t||Date.now()};if(per==='kies')n.mnd=mnd;
+  if(v&&m===$('svan').dataset.was&&v.c===c&&v.per===per&&v.dag===dag&&String(v.mnd||'')===String(n.mnd||''))return[];
+  n.start=begin(n,m+'-01');
+  const andere=vals(S.inleg).filter(x=>x.doel===id&&x.per&&x.id!==v?.id&&(!x.eind||x.eind>=m+'-01')).map(x=>weg(x,vandn(dn(m+'-01')-1)));
+  return[...andere,...(v&&v.start<m+'-01'?[weg(v,vandn(dn(m+'-01')-1)),['inleg/'+nid(),n]]:[['inleg/'+(v?.id||nid()),n]])];
+}
 function openDoel(id){
-  const d=S.doelen[id];doelId=d?id:null;$('dnaam').value=d?.naam||'';$('dbedrag').value=d?invoer(d.c):'';$('ddatum').value=d?.datum||'';$('eDoel').textContent='';$('doelweg').hidden=!d;
+  const d=S.doelen[id];doelId=d?id:null;$('dnaam').value=d?.naam||'';$('dbedrag').value=d?invoer(d.c):'';$('ddatum').value=d?.datum||'';
+  {const p=d&&spaarplan(id),m=p&&p.start.slice(0,7)>nu()?p.start.slice(0,7):nu();$('sbedrag').value=p?invoer(p.c):'';mnden('smnd',p?.mnd||ALLE);$('sdag').value=p?.dag||1;
+    $('svan').innerHTML=[...Array(25)].map((_,i)=>shift(m,i-12)).map(k=>`<option value="${k}">Vanaf ${dt(k,{month:'long',year:'numeric'})}</option>`).join('');$('svan').value=$('svan').dataset.was=m;svan0=p?'':m;planstart();planvorm()}$('eDoel').textContent='';$('doelweg').hidden=!d;
   $('dkleuren').innerHTML=verf('dkleur',d?d.kleur:Object.keys(S.doelen).length%8);tint('dDoel',kl(radio('dkleur')));toon('dDoel',[id]);if(!d)$('dnaam').focus();
 }
 $('fDoel').onsubmit=e=>{e.preventDefault();const naam=$('dnaam').value.trim(),c=centen($('dbedrag').value),id=doelId||nid();
   if(!naam||!c){$('eDoel').textContent=naam?'Vul in hoeveel je nodig hebt.':'Geef het doel een naam.';return}
-  bewaar($('fDoel'),'eDoel',[['doelen/'+id,{naam,c,datum:$('ddatum').value||'',kleur:+radio('dkleur'),t:S.doelen[id]?.t||Date.now()}]],()=>ga('doel-'+id))};
+  const sc=$('sbedrag').value.trim()?centen($('sbedrag').value):0,mnd=mnden('smnd'),fout=t=>$('eDoel').textContent=t;
+  if(sc===null){fout('Het bedrag per maand klopt niet. Schrijf het als 50 of 50,25.');$('sbedrag').focus();return}
+  if(sc&&!mnd.length)return fout('Kies minstens één maand.');
+  if(sc&&!spaarplan(id)&&gespaard(id)>=c)return fout('Dit doel is al gehaald. Verhoog het bedrag, of laat de vaste inleg leeg.');
+  bewaar($('fDoel'),'eDoel',totdoel(id,c,[['doelen/'+id,{naam,c,datum:$('ddatum').value||'',kleur:+radio('dkleur'),t:S.doelen[id]?.t||Date.now()}],...plantaken(id,sc,mnd,+$('sdag').value,$('svan').value)]),()=>ga('doel-'+id))};
 $('doelweg').onclick=async()=>{const id=doelId,terug=[['doelen/'+id,{...S.doelen[id]}],...Object.entries(S.inleg).filter(([,i])=>i.doel===id).map(([k,i])=>['inleg/'+k,{...i}])];
   $('dDoel').close();if(await schrijf(terug.map(([p])=>[p,null]))){ga('sparen');toast('Doel en inleg verwijderd',()=>schrijf(terug))}};
 function openInleg(d,id){
@@ -784,8 +828,8 @@ function openInleg(d,id){
 }
 $('fInleg').onsubmit=e=>{e.preventDefault();const c=centen($('ibedrag').value),datum=$('idatum').value,oud=S.inleg[inlegId];
   if(!c||!datum){$('eInleg').textContent=c?'Kies een datum.':'Vul een bedrag in.';return}
-  bewaar($('fInleg'),'eInleg',[['inleg/'+(inlegId||nid()),{doel:doelId,c:c*+radio('richting'),datum,door:oud?.door??me,t:oud?.t||Date.now()}]])};
-$('inlegweg').onclick=async()=>{const id=inlegId,oud={...S.inleg[id]};if(await schrijf([['inleg/'+id,null]])){$('dInleg').close();toast('Verwijderd',()=>schrijf([['inleg/'+id,oud]]))}};
+  bewaar($('fInleg'),'eInleg',totdoel(doelId,S.doelen[doelId].c,[['inleg/'+(inlegId||nid()),{doel:doelId,c:c*+radio('richting'),datum,door:oud?.door??me,t:oud?.t||Date.now()}]]))};
+$('inlegweg').onclick=async()=>{const taken=totdoel(doelId,S.doelen[doelId].c,[['inleg/'+inlegId,null]]),terug=taken.map(([p])=>[p,{...S.inleg[p.slice(6)]}]);if(await schrijf(taken)){$('dInleg').close();toast('Verwijderd',()=>schrijf(terug))}};
 
 /* ---- openingsscherm: laden, kiezen wie je bent, begroeten ---- */
 // Wie er binnen mag, regelt Claude of Firebase. Hier koppelt een account zich alleen aan een persoon.
@@ -977,7 +1021,7 @@ function herstel(){
   if($('inaam')&&o.inaam){$('inaam').value=o.inaam;$('fIn').oninput()}
   for(const{d,args,w}of o.vensters||[]){if(!VENSTER[d])continue;VENSTER[d](...args.map(a=>a??undefined));
     for(const k in w)if(k[0]!=='@'&&$(k)){if($(k).type==='checkbox')$(k).checked=w[k];else $(k).value=w[k]}if(d==='dPost'){radio('soort',w['@soort']);chips(w['@pot'])}
-    for(const k in w)if(k[0]==='@')radio(k.slice(1),w[k]);if(d==='dPost')vorm();if(d==='dTaak')beurtvorm();if(d==='dPot'){potlabel();tint(d,kl(radio('kleur')))}if(d==='dDoel')tint(d,kl(radio('dkleur')))}
+    for(const k in w)if(k[0]==='@')radio(k.slice(1),w[k]);if(d==='dPost')vorm();if(d==='dTaak')beurtvorm();if(d==='dPot'){potlabel();tint(d,kl(radio('kleur')))}if(d==='dDoel'){planvorm();tint(d,kl(radio('dkleur')))}}
 }
 const _render=render;render=function(){_render();herstel()};
 async function start(d){
