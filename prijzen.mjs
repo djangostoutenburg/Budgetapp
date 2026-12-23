@@ -1,4 +1,5 @@
 // Haalt de supermarktprijzen op en zet ze klaar voor de app, in public/prijzen.json.
+// Zoekt ook bij elk ingrediënt uit public/recepten.json de passende producten.
 // Bron: https://github.com/supermarkt/checkjebon (MIT-licentie). Gebruik: node prijzen.mjs [bestand jjjj-mm-dd]
 import {readFileSync,writeFileSync} from 'node:fs';
 const [bestand,dag]=process.argv.slice(2),net=t=>String(t??'').replace(/\s+/g,' ').trim();
@@ -26,5 +27,19 @@ for(const {n:winkel,d} of bron){
   a=[...new Map(a.map(x=>[x.join('|').toLowerCase(),x])).values()];if(a.length)w[winkel]=a;
 }
 if(Object.keys(w).length<5)throw Error('De bron ziet er anders uit dan verwacht. De prijzen zijn niet vernieuwd.');
-writeFileSync(new URL('public/prijzen.json',import.meta.url),`{"op":"${op}","w":{\n`+Object.entries(w).map(([k,a])=>`"${k}":[\n${a.map(x=>JSON.stringify(x)).join(',\n')}\n]`).join(',\n')+'\n}}\n');
+// Welke producten horen bij welk ingrediënt uit public/recepten.json? i: {ui:{ah:[[plek in de lijst, inhoud in de eenheid van het ingrediënt, 1 als het los per kilo gaat]]}}
+const LEEG=new Set(`ah jumbo jumbos plus spar lidl aldi vomar dirk hoogvliet poiesz dekamarkt deka dekavers profi g woon gwoon beste de het een van bio biologisch biologische organic verse vers hollandse hollands nederlandse los losse per stuk stuks st grote groot kleine middel voordeel voordeelverpakking voordeelpak grootverpakking kleinverpakking xxl xl extra zak net bak bakje schaal schaaltje tros pak blik pot fles familiepak huismerk neutraal excellent streeckgenoten beter leven ster ca circa fairtrade demeter basic naturel original origineel originele classic klassieke klassiek traditioneel traditionele zonnatura smaakt terra ekoplaza melkan perla zuivere puur pure gram kilo kg gr ml cl liter ltr l x euroma verstegen silvo honig lassie barilla cecco grand italia buitoni mutti heinz hak bonduelle conimex tan go koopmans maggi knorr calve remia unox kips cirio oro pomi bertolli carbonell arla campina friesche vlag optimel zaanse hoeve zaanlander milner galbani zanetti santa maria el paso old casa fiesta kikkoman lee kum kee princess john west rio mare fishermans choice bakers trots lekker lekkere klasse i ii premium selectie selection vriesvers daily chef delicata delhaize markant mooi mooie leverno combino italiamo fairglobe milbona freshona kania baresa vitasia deluxe solevita select golden sun duc s the inproba saitaku valle del sole tipiak seeberger your nature duo trio jongs`.split(' '));
+const kern=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)/g,' ').replace(/\d+([.,]\d+)?\s*%/g,' ').replace(/\b\d+([.,]\d+)?\s*(x|g|gr|gram|kg|kilo|ml|cl|l|liter|stuks?|st|pack)?\b/g,' ').replace(/[^a-z]+/g,' ').split(' ').filter(x=>x&&!LEEG.has(x)).join(' ');
+const IN={kg:[1000,'g'],g:[1,'g'],l:[1000,'ml'],ml:[1,'ml'],cl:[10,'ml'],stuk:[1,'st'],stuks:[1,'st']};
+function inhoud(o,m){ // hoeveel zit erin, in de eenheid van het ingrediënt
+  const r=/^(?:(\d+) x )?(\d+(?:,\d+)?) (kg|g|l|ml|cl|stuks?)\b/.exec(m);let n,t;if(r){n=(+r[1]||1)*+r[2].replace(',','.')*IN[r[3]][0];t=IN[r[3]][1]}else if(/^(bos|net|krop|pak|bol|pot|schaal|tros|plant)/.test(m)||!m&&o.l){n=1;t='st'}else return 0;
+  return+(o.e==='st'?t==='st'?n*(o.s||1):o.g?n/o.g:0:t==='st'?o.g?n*o.g:0:n).toFixed(2);
+}
+const {ing}=JSON.parse(readFileSync(new URL('public/recepten.json',import.meta.url),'utf8')),K=Object.fromEntries(Object.entries(w).map(([k,a])=>[k,a.map(x=>kern(x[0]))])),hoort={};
+for(const [id,o] of Object.entries(ing)){const z=new RegExp('^('+o.z+')$'),x=o.x&&new RegExp(o.x,'i');hoort[id]={};
+  for(const k in w){const a=[];w[k].forEach((p,n)=>{if(!z.test(K[k][n])||x&&x.test(p[0]))return;const v=inhoud(o,p[1]);if(v)a.push(/\blos\b/i.test(p[0])&&p[1]==='1 kg'?[n,v,1]:[n,v])});if(a.length)hoort[id][k]=a}
+  // een prijs die per gram of stuk veel hoger ligt dan elders is een luxe soort of een fout in de bron
+  const per=(k,x)=>w[k][x[0]][2]/x[1],laag=Object.keys(hoort[id]).map(k=>Math.min(...hoort[id][k].map(x=>per(k,x)))).sort((a,b)=>a-b),grens=5*laag[Math.floor(laag.length/2)];
+  for(const k in hoort[id]){hoort[id][k]=hoort[id][k].filter(x=>per(k,x)<=grens);if(!hoort[id][k].length)delete hoort[id][k]}}
+writeFileSync(new URL('public/prijzen.json',import.meta.url),`{"op":"${op}","w":{\n`+Object.entries(w).map(([k,a])=>`"${k}":[\n${a.map(x=>JSON.stringify(x)).join(',\n')}\n]`).join(',\n')+'\n},"i":'+JSON.stringify(hoort)+'}\n');
 console.log(`Prijzen${op?' van '+op:''}: `+Object.entries(w).map(([k,a])=>`${k} ${a.length}`).join(', '));
