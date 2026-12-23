@@ -5,7 +5,7 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const shots=process.env.SHOTS;
 const b=await chromium.launch(), c=await b.newContext({viewport:{width:390,height:844},locale:'nl-NL'}), p=await c.newPage();await p.emulateMedia({reducedMotion:'reduce'});c.setDefaultTimeout(5000);
 const errs=[];p.on('pageerror',e=>{errs.push(e.message);console.log(e.stack)});
-await p.route('https://fonts.g*/**',r=>r.abort());
+if(!shots)await p.route('https://fonts.g*/**',r=>r.abort());
 await p.clock.setFixedTime(new Date(2026,11,23,12));
 await p.goto(new URL('index.html',import.meta.url).href);
 const shot=n=>shots&&p.screenshot({path:`${shots}/${n}.png`});
@@ -13,7 +13,7 @@ const has=async(s,t)=>assert.ok((await p.innerText(s)).replace(/\s+/g,' ').inclu
 const wide=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'zijwaarts scrollen');
 await shot('start');
 const dicht=(pg,d)=>pg.waitForSelector(d,{state:'hidden'});
-const kies=(pg,n,v)=>pg.check(`[name=${n}][value="${v}"]`,{force:true});
+const kies=(pg,n,v)=>pg.locator(`label:has([name=${n}][value="${v}"])`).click();
 const ga=async r=>{if(await p.isVisible('.terug'))await p.click('.terug');if(r)await p.click(`#menu [data-ga=${r}]`)};
 const cat=async(pg,soort,naam,bedrag,icoon,per)=>{await pg.locator(`#lijst [data-nieuw=${soort}]`).click();await pg.fill('#pnaam',naam);if(bedrag)await pg.fill('#pbudget',bedrag);if(per)await kies(pg,'pper',per);if(icoon)await kies(pg,'icoon',icoon);if(naam==='Huur')await shot('categorie');await pg.click('#fPot .vol');await dicht(pg,'#dPot')};
 const add=async(bedrag,wat,pot,datum,{per,inn,eind}={})=>{await p.click('#plus');if(inn)await kies(p,'soort','in');await p.fill('#bedrag',bedrag);await p.fill('#wat',wat);if(datum)await p.fill('#datum',datum);if(pot)await p.locator('#chips label',{hasText:pot}).click();if(per)await kies(p,'per',per);if(eind)await p.fill('#eind',eind);if(wat==='Koffie')await shot('form');await p.click('#fPost .vol');await dicht(p,'#dPost')};
@@ -34,7 +34,11 @@ await add('45','Trein','Vervoer','2026-12-01',{per:'week'}); // 1 8 15 22 29
 await add('540','Contributie','Voetbal','2026-01-31',{per:'jaar'});
 await p.click('#kop [data-kies]');await p.click('#ditmaand');
 await has('#lijst','€ 51,50 over van € 90');await has('#lijst','€ 65 te veel');await has('#kop','€ 1.596,95');
-await wide();await shot('thuis');await has('#menu','Koffie');
+await wide();await shot('thuis');
+// grafiek aflopen: na 1 december is loon min huur en trein over
+{const b=await p.locator('.lijn').boundingBox();await p.mouse.move(b.x+b.width*11.6/31,b.y+60);await has('#kop','zaterdag 12 december');await has('#kop','€ 1.997,60');await p.mouse.move(5,5);await has('#kop','€ 1.596,95')}
+if(shots){await p.evaluate(()=>scrollTo(0,99999));await shot('thuis2');await p.evaluate(()=>scrollTo(0,0))}
+await has('#menu','Koffie');
 const maandUit=async(m,wat)=>{await p.click('#smaand [data-kies]');while(+(await p.innerText('#jnr'))<+m.slice(0,4))await p.click('#jplus');while(+(await p.innerText('#jnr'))>+m.slice(0,4))await p.click('#jmin');await p.click(`#maanden [data-m="${m}"]`);await p.fill('#q',wat);return p.locator('#inhoud .rij').count()};
 await ga('boekje');
 assert.equal(await maandUit('2026-12','Koffie'),11);assert.equal(await maandUit('2027-01','Koffie'),2);assert.equal(await maandUit('2027-02','Koffie'),0);
@@ -71,6 +75,11 @@ await p.evaluate(()=>{const k='huishoudboekje',a=JSON.parse(localStorage[k]);a['
 await p.reload();await ga('boekje');for(const [m,n] of [['2026-10',0],['2026-11',1],['2027-02',1],['2027-03',0]])assert.equal(await maandUit(m,'Krant'),n,m);
 await maandUit('2027-02','Krant');await has('#inhoud','28 februari');await maandUit('2026-12','');await ga('');
 await p.setViewportSize({width:1280,height:860});await wide();await shot('breed');await p.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await p.locator('.strook',{hasText:'Uit eten'}).click();await shot('breed2');
+{ // overgangen aan: kaart open en weer dicht
+  const g=await c.newPage();g.on('pageerror',e=>errs.push(e.message));await g.route('https://fonts.g*/**',r=>r.abort());await g.goto(new URL('index.html',import.meta.url).href);
+  await g.locator('.strook',{hasText:'Uit eten'}).click();await g.waitForSelector('#scherm.kleur h2:has-text("Uit eten")');await g.waitForTimeout(600);await g.click('.terug');await g.waitForSelector('#scherm',{state:'hidden'});
+  await g.waitForTimeout(600);await g.click('#plus');await g.waitForSelector('#dPost[open]');await g.waitForTimeout(500);await g.click('#dPost [data-dicht]');await g.waitForSelector('#dPost',{state:'hidden'});await g.close();
+}
 // gedeelde opslag, met een nagebootste Claude-database
 const mock=mag=>{
   const D={},L=new Set(),geel=()=>L.forEach(f=>f());window.D=D;window.geel=geel;
